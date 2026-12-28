@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StarVault Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      background: radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.14), transparent 45%),
+                  radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.12), transparent 50%),
+                  #07090E;
+      color: #F8FAFC;
+      overflow-x: hidden;
+      padding-bottom: 90px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+
+    /* Полупрозрачное матовое стекло (Glassmorphism) */
+    .glass-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 13, 22, 0.55);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Прозрачные неоновые кнопки с мягким свечением */
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25) 0%, rgba(99, 102, 241, 0.3) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #E0F2FE;
+      border-radius: 14px;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.97); background: rgba(56, 189, 248, 0.4); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25) 0%, rgba(245, 158, 11, 0.32) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #FEF3C7;
+      border-radius: 14px;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .btn-gold:active { transform: scale(0.97); }
+    .btn-gold:disabled { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.08); color: #64748B; box-shadow: none; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #CBD5E1;
+      border-radius: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .btn-ghost:active { transform: scale(0.97); }
+
+    .container { padding: 16px; display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: 0 auto; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-center { display: flex; align-items: center; gap: 8px; }
+
+    /* Кликабельная аватарка профиля */
+    .profile-trigger {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 4px 10px 4px 4px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .profile-trigger:active { transform: scale(0.96); border-color: rgba(56, 189, 248, 0.5); }
+    .avatar-ring {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(168, 85, 247, 0.45));
+      border: 1.5px solid rgba(56, 189, 248, 0.7);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: #FFF; overflow: hidden;
+    }
+    .avatar-ring img { width: 100%; height: 100%; object-fit: cover; }
+
+    .vip-badge {
+      padding: 2px 6px; font-size: 9px; font-weight: 800; border-radius: 6px;
+      background: rgba(245, 158, 11, 0.25); border: 1px solid rgba(251, 191, 36, 0.6); color: #FDE68A;
+    }
+
+    /* Капсула баланса */
+    .balance-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px; padding: 6px 12px; color: #FFF;
+      backdrop-filter: blur(12px);
+      cursor: pointer; transition: transform 0.12s;
+    }
+    .balance-pill:active { transform: scale(0.96); }
+    .divider-v { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.14); }
+    .plus-dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: rgba(56, 189, 248, 0.22); color: #7DD3FC;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800;
+    }
+
+    .progress-track { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; margin: 10px 0 8px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #38BDF8, #818CF8); border-radius: 999px; transition: width 0.35s ease; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .cal-item {
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px; padding: 8px 4px; text-align: center;
+    }
+    .cal-item.active { border-color: rgba(56, 189, 248, 0.65); background: rgba(56, 189, 248, 0.12); }
+    .cal-item.done { border-color: rgba(52, 211, 153, 0.35); opacity: 0.55; }
+    .cal-item.span2 { grid-column: span 2; }
+
+    .task-card {
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .prizes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .prize-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 18px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .nft-tag {
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 8px;
+      border-radius: 8px; margin-bottom: 8px;
+      background: rgba(192, 132, 252, 0.18); border: 1px solid rgba(192, 132, 252, 0.4); color: #E9D5FF;
+    }
+    .nft-tag.out { background: rgba(248, 113, 113, 0.18); border-color: rgba(248, 113, 113, 0.4); color: #FECACA; }
+    .icon-box {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+    }
+
+    /* Нижняя полупрозрачная панель навигации */
+    .nav-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(10, 13, 22, 0.68);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 10px;
+    }
+    .nav-btn {
+      background: none; border: none; color: #64748B;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 600; cursor: pointer; transition: color 0.15s;
+    }
+    .nav-btn.active { color: #38BDF8; }
+    .nav-icon-wrap {
+      width: 34px; height: 26px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .nav-btn.active .nav-icon-wrap { background: rgba(56, 189, 248, 0.15); }
+
+    /* Выезжающие шторки (Bottom Sheets) */
+    .overlay {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(8px);
+    }
+    .bottom-sheet {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(15, 19, 32, 0.92);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 26px 26px 0 0;
+      padding: 20px; max-width: 480px; margin: 0 auto;
+      transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+    .sheet-handle { width: 40px; height: 4px; background: rgba(255, 255, 255, 0.2); border-radius: 99px; margin: 0 auto 16px; }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px; padding: 12px;
+    }
+
+    /* Колесо */
+    .wheel-wrap { position: relative; width: 210px; height: 210px; margin: 16px auto 20px; }
+    .wheel-pointer {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 10;
+      width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
+      border-top: 18px solid #FBBF24;
+    }
+    .wheel-disc {
+      width: 100%; height: 100%; border-radius: 50%; border: 3px solid rgba(56, 189, 248, 0.45);
+      position: relative; overflow: hidden;
+      background: conic-gradient(
+        rgba(14, 116, 144, 0.65) 0deg 60deg,
+        rgba(30, 41, 59, 0.7) 60deg 120deg,
+        rgba(180, 83, 9, 0.65) 120deg 180deg,
+        rgba(30, 41, 59, 0.7) 180deg 240deg,
+        rgba(109, 40, 217, 0.65) 240deg 300deg,
+        rgba(30, 41, 59, 0.7) 300deg 360deg
+      );
+      transition: transform 4s cubic-bezier(0.15, 0.85, 0.25, 1);
+    }
+    .wheel-center {
+      position: absolute; inset: 0; margin: auto; width: 48px; height: 48px;
+      border-radius: 50%; background: #0B0F19; border: 2px solid rgba(56, 189, 248, 0.65);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .w-lbl { position: absolute; font-size: 11px; font-weight: 800; color: #FFF; }
+
+    .ad-modal {
+      position: fixed; inset: 0; z-index: 60; background: rgba(6, 8, 14, 0.92);
+      backdrop-filter: blur(12px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 70;
+      background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.45); color: #FFF;
+      font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ОБНОВЛЕННЫЕ НЕОНОВЫЕ SVG-ИКОНКИ С КОНТУРНЫМ СВЕЧЕНИЕМ -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="neon-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#67E8F9" />
+        <stop offset="100%" stop-color="#3B82F6" />
+      </linearGradient>
+      <linearGradient id="neon-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FEF08A" />
+        <stop offset="100%" stop-color="#F59E0B" />
+      </linearGradient>
+      <linearGradient id="neon-purple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F0ABFC" />
+        <stop offset="100%" stop-color="#8B5CF6" />
+      </linearGradient>
+      <linearGradient id="neon-rose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FDA4AF" />
+        <stop offset="100%" stop-color="#E11D48" />
+      </linearGradient>
+
+      <!-- Новый рисунок Билета (прозрачный неон + градиент) -->
+      <symbol id="i-ticket" viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="3.5" fill="url(#neon-cyan)" fill-opacity="0.22" stroke="url(#neon-cyan)" stroke-width="1.8"/>
+        <line x1="9" y1="6" x2="9" y2="18" stroke="#67E8F9" stroke-width="1.5" stroke-dasharray="2.5 2"/>
+        <circle cx="15.5" cy="12" r="2.2" fill="#67E8F9"/>
+      </symbol>
+
+      <!-- Новый рисунок Звезды (граненый кристалл-звезда) -->
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path fill="url(#neon-gold)" fill-opacity="0.28" stroke="url(#neon-gold)" stroke-width="1.8" stroke-linejoin="round"
+              d="M12 2.5l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9L12 2.5z"/>
+        <circle cx="12" cy="11.5" r="2" fill="#FEF08A"/>
+      </symbol>
+
+      <!-- Новый рисунок Короны VIP -->
+      <symbol id="i-crown" viewBox="0 0 24 24">
+        <path fill="url(#neon-gold)" fill-opacity="0.25" stroke="url(#neon-gold)" stroke-width="1.8" stroke-linejoin="round"
+              d="M3 17.5L2 7.5l5.5 4.5L12 5l4.5 7L22 7.5l-1 10H3z"/>
+        <line x1="4" y1="20.5" x2="20" y2="20.5" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- Новый рисунок Подарка -->
+      <symbol id="i-gift" viewBox="0 0 24 24">
+        <rect x="3" y="10" width="18" height="11" rx="2.5" fill="url(#neon-rose)" fill-opacity="0.24" stroke="url(#neon-rose)" stroke-width="1.8"/>
+        <rect x="2" y="6.5" width="20" height="3.5" rx="1.2" fill="url(#neon-rose)" fill-opacity="0.35" stroke="url(#neon-rose)" stroke-width="1.6"/>
+        <line x1="12" y1="6.5" x2="12" y2="21" stroke="#FDE047" stroke-width="1.8"/>
+        <path d="M12 6.5c-1.8-2.8-5-3-5.8-1.3-.7 1.4 1.2 1.3 5.8 1.3zm0 0c1.8-2.8 5-3 5.8-1.3.7 1.4-1.2 1.3-5.8 1.3z" stroke="#FDE047" stroke-width="1.6" fill="none"/>
+      </symbol>
+
+      <!-- Новый рисунок NFT Кристалла -->
+      <symbol id="i-nft" viewBox="0 0 24 24">
+        <polygon points="12 2 21 8.5 17.5 21 6.5 21 3 8.5" fill="url(#neon-purple)" fill-opacity="0.26" stroke="url(#neon-purple)" stroke-width="1.8" stroke-linejoin="round"/>
+        <polyline points="3 8.5 12 12.5 21 8.5" fill="none" stroke="#E9D5FF" stroke-width="1.4"/>
+        <line x1="12" y1="12.5" x2="12" y2="21" stroke="#E9D5FF" stroke-width="1.4"/>
+      </symbol>
+
+      <!-- Новый рисунок Видео (Play) -->
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <rect x="2.5" y="4.5" width="19" height="15" rx="4" fill="url(#neon-cyan)" fill-opacity="0.16" stroke="url(#neon-cyan)" stroke-width="1.8"/>
+        <polygon points="10 8.5 16 12 10 15.5" fill="#67E8F9"/>
+      </symbol>
+
+      <!-- Новые контурные иконки нижнего меню -->
+      <symbol id="n-home" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+      </symbol>
+      <symbol id="n-tasks" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <polyline points="8 12 11 15 16 9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="n-games" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+        <line x1="12" y1="3" x2="12" y2="6" stroke="currentColor" stroke-width="1.9"/>
+        <line x1="12" y1="18" x2="12" y2="21" stroke="currentColor" stroke-width="1.9"/>
+      </symbol>
+      <symbol id="n-shop" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7z"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M9 7V5a3 3 0 0 1 6 0v2"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ВЕРХНЯЯ ИНТЕРАКТИВНАЯ ШАПКА -->
+  <header class="glass-header">
+    <!-- Кликабельная аватарка (открывает Профиль игрока) -->
+    <button onclick="openProfile()" class="profile-trigger">
+      <div id="u-avatar" class="avatar-ring">U</div>
+      <div style="text-align:left">
+        <div class="row-center" style="gap:5px">
+          <span id="u-name" style="font-size:13px;font-weight:700;color:#F8FAFC">Игрок</span>
+          <span id="vip-tag" class="vip-badge hidden">VIP</span>
+        </div>
+        <div style="font-size:10px;color:#7DD3FC;font-weight:600">Профиль ▸</div>
+      </div>
+    </button>
+
+    <!-- Кликабельный баланс (открывает Обменник) -->
+    <button onclick="openExchange()" class="balance-pill">
+      <div class="row-center" style="gap:4px">
+        <svg width="16" height="16"><use href="#i-ticket"/></svg>
+        <span id="h-tickets" style="font-size:12px;font-weight:800;color:#7DD3FC">0</span>
+      </div>
+      <div class="divider-v"></div>
+      <div class="row-center" style="gap:4px">
+        <svg width="16" height="16"><use href="#i-star"/></svg>
+        <span id="h-stars" style="font-size:12px;font-weight:800;color:#FDE68A">0</span>
+      </div>
+      <span class="plus-dot">+</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+    <section id="t-home" style="display:flex;flex-direction:column;gap:14px">
+      <!-- Цель до подарка -->
+      <div class="glass-card">
+        <div class="row-between">
+          <div class="row-center">
+            <svg width="20" height="20"><use href="#i-gift"/></svg>
+            <span style="font-size:12px;font-weight:600;color:#CBD5E1">Цель: Подарок «Мишка» (15 Звезд)</span>
+          </div>
+          <span id="g-pct" style="font-size:12px;font-weight:800;color:#38BDF8">0%</span>
+        </div>
+        <div class="progress-track"><div id="g-bar" class="progress-fill" style="width:0%"></div></div>
+        <div class="row-between" style="font-size:11px;color:#94A3B8">
+          <span>Накоплено: <strong id="g-cur" style="color:#FFF">0</strong> бил.</span>
+          <span>Нужно: <strong id="g-max" style="color:#FFF">900</strong> бил.</span>
+        </div>
+      </div>
+
+      <!-- Фарм за видео -->
+      <div class="glass-card" style="border-color:rgba(56,189,248,0.22)">
+        <div class="row-between" style="margin-bottom:12px">
+          <div class="row-center" style="gap:10px">
+            <svg width="38" height="38"><use href="#i-play"/></svg>
+            <div>
+              <div style="font-size:14px;font-weight:700">Фарм билетов за видео</div>
+              <div style="font-size:12px;color:#94A3B8">Награда: <span style="color:#38BDF8;font-weight:700">+<span id="ad-rew">7</span> билетов</span></div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:10px;color:#94A3B8">Лимит</div>
+            <div style="font-size:14px;font-weight:800"><span id="ad-cnt" style="color:#38BDF8">0</span> / 10</div>
+          </div>
+        </div>
+        <button id="btn-ad" onclick="watchAd()" class="btn-primary" style="width:100%;padding:12px;font-size:13px">Смотреть видео (+7 билетов)</button>
+      </div>
+
+      <!-- 7-дневный календарь -->
+      <div class="glass-card">
+        <div class="row-between">
+          <span style="font-size:14px;font-weight:700">7-дневный календарь</span>
+          <span style="font-size:11px;font-weight:700;color:#FBBF24">День 7: Супер-приз</span>
+        </div>
+        <div id="cal-grid" class="cal-grid"></div>
+        <button id="btn-cal" onclick="claimCal()" class="btn-ghost" style="width:100%;padding:11px;font-size:12px">Посмотрите 1 видео выше</button>
+      </div>
+
+      <!-- VIP-клуб -->
+      <div class="glass-card row-between" style="border-color:rgba(251,191,36,0.28)">
+        <div class="row-center" style="gap:10px">
+          <svg width="34" height="34" style="flex-shrink:0"><use href="#i-crown"/></svg>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#FDE68A">VIP-Клуб и Розыгрыш NFT</div>
+            <div style="font-size:11px;color:#94A3B8">Курс 40:1 и x1.5 награда за видео</div>
+          </div>
+        </div>
+        <button id="btn-vip" onclick="toggleVip()" class="btn-gold" style="padding:9px 12px;font-size:12px;flex-shrink:0">Тест VIP</button>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: ЗАДАНИЯ -->
+    <section id="t-tasks" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+      <div class="glass-card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">Спонсорские задания</div>
+        <div style="font-size:12px;color:#94A3B8;margin-bottom:12px">Подпишитесь на партнеров для получения билетов</div>
+        <div id="tasks-box" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+      <div class="glass-card" style="border-color:rgba(56,189,248,0.22)">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">Приглашай друзей</div>
+        <div style="font-size:12px;color:#94A3B8;margin-bottom:12px">Получайте <span style="color:#38BDF8;font-weight:700">+50 билетов</span> за друга (после 3 видео)</div>
+        <button onclick="addFriend()" class="btn-primary" style="width:100%;padding:11px;font-size:12px">Пригласить (Тест +50 бил.)</button>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: ИГРЫ -->
+    <section id="t-games" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+      <div class="glass-card" style="text-align:center">
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px">Колесо Фортуны</div>
+        <div style="font-size:12px;color:#94A3B8">Крутите за заработанные билеты</div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <div id="wheel" class="wheel-disc">
+            <span class="w-lbl" style="top:22px;left:50%;transform:translateX(-50%)">20 бил.</span>
+            <span class="w-lbl" style="top:62px;right:14px;color:#7DD3FC">50 бил.</span>
+            <span class="w-lbl" style="bottom:56px;right:14px;color:#FDE68A">200 бил.</span>
+            <span class="w-lbl" style="bottom:22px;left:50%;transform:translateX(-50%)">30 бил.</span>
+            <span class="w-lbl" style="bottom:56px;left:14px;color:#E9D5FF">120 бил.</span>
+            <span class="w-lbl" style="top:62px;left:14px;color:#7DD3FC">80 бил.</span>
+          </div>
+          <div class="wheel-center"><svg width="22" height="22"><use href="#i-ticket"/></svg></div>
+        </div>
+        <button onclick="spin()" class="btn-primary" style="width:100%;padding:12px;font-size:13px">Крутить за 100 билетов</button>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 4: ВИТРИНА -->
+    <section id="t-shop" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+      <div class="row-between">
+        <div>
+          <div style="font-size:16px;font-weight:800">Витрина призов</div>
+          <div style="font-size:12px;color:#94A3B8">Бонусные Звезды 1:1 к цене подарков</div>
+        </div>
+        <button onclick="openExchange()" class="btn-ghost" style="padding:7px 12px;font-size:12px;color:#7DD3FC;border-color:rgba(56,189,248,0.35)">Обменник</button>
+      </div>
+      <div id="prizes-box" class="prizes-grid"></div>
+    </section>
+  </main>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="nav-bar">
+    <button onclick="tab('home')" id="nb-home" class="nav-btn active"><div class="nav-icon-wrap"><svg width="19" height="19"><use href="#n-home"/></svg></div><span>Главная</span></button>
+    <button onclick="tab('tasks')" id="nb-tasks" class="nav-btn"><div class="nav-icon-wrap"><svg width="19" height="19"><use href="#n-tasks"/></svg></div><span>Задания</span></button>
+    <button onclick="tab('games')" id="nb-games" class="nav-btn"><div class="nav-icon-wrap"><svg width="19" height="19"><use href="#n-games"/></svg></div><span>Игры</span></button>
+    <button onclick="tab('shop')" id="nb-shop" class="nav-btn"><div class="nav-icon-wrap"><svg width="19" height="19"><use href="#n-shop"/></svg></div><span>Витрина</span></button>
+  </nav>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПРОФИЛЬ ИГРОКА (ПО НАЖАТИЮ НА АВАТАРКУ) -->
+  <div id="pr-bg" onclick="closeProfile()" class="overlay hidden"></div>
+  <div id="pr-box" class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="row-center" style="gap:12px;margin-bottom:16px">
+      <div id="p-avatar" class="avatar-ring" style="width:52px;height:52px;font-size:18px">U</div>
+      <div>
+        <div class="row-center" style="gap:6px">
+          <span id="p-name" style="font-size:17px;font-weight:800">Игрок</span>
+          <span id="p-vip" class="vip-badge hidden">VIP</span>
+        </div>
+        <div id="p-id" style="font-size:11px;color:#94A3B8;margin-top:2px">ID: 000000000 • Лига: Новичок</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div class="stat-box">
+        <div style="font-size:11px;color:#94A3B8">Просмотрено видео</div>
+        <div id="p-ads-total" style="font-size:16px;font-weight:800;color:#38BDF8;margin-top:2px">0</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:11px;color:#94A3B8">Приглашено друзей</div>
+        <div id="p-refs" style="font-size:16px;font-weight:800;color:#C084FC;margin-top:2px">0</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:11px;color:#94A3B8">Выполнено заданий</div>
+        <div id="p-tasks" style="font-size:16px;font-weight:800;color:#34D399;margin-top:2px">0</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:11px;color:#94A3B8">Получено призов</div>
+        <div id="p-prizes" style="font-size:16px;font-weight:800;color:#FBBF24;margin-top:2px">0</div>
+      </div>
+    </div>
+
+    <div class="stat-box" style="margin-bottom:14px">
+      <div class="row-between" style="margin-bottom:6px">
+        <span style="font-size:12px;font-weight:700">Ваша реферальная ссылка</span>
+        <span style="font-size:11px;color:#38BDF8">+50 бил. за друга</span>
+      </div>
+      <div class="row-between" style="background:rgba(0,0,0,0.35);padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.06)">
+        <span id="p-ref-link" style="font-size:11px;color:#94A3B8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">https://t.me/StarVaultBot?start=ref</span>
+        <button onclick="copyRef()" class="btn-primary" style="padding:5px 10px;font-size:11px;flex-shrink:0">Копировать</button>
+      </div>
+    </div>
+
+    <button onclick="closeProfile()" class="btn-ghost" style="width:100%;padding:12px;font-size:13px">Закрыть профиль</button>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: КОШЕЛЕК И ОБМЕННИК (ПО НАЖАТИЮ НА БАЛАНС) -->
+  <div id="sh-bg" onclick="closeExchange()" class="overlay hidden"></div>
+  <div id="sh-box" class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div style="margin-bottom:14px">
+      <div style="font-size:16px;font-weight:800">Кошелек и Обменник</div>
+      <div style="font-size:12px;color:#94A3B8">Меняйте билеты на Бонусные Звезды 1:1 к призам</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div class="stat-box">
+        <div style="font-size:11px;color:#94A3B8;margin-bottom:4px">Билеты</div>
+        <div class="row-center"><svg width="20" height="20"><use href="#i-ticket"/></svg><span id="s-tickets" style="font-size:18px;font-weight:800;color:#7DD3FC">0</span></div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size:11px;color:#94A3B8;margin-bottom:4px">Бонус-Звезды</div>
+        <div class="row-center"><svg width="20" height="20"><use href="#i-star"/></svg><span id="s-stars" style="font-size:18px;font-weight:800;color:#FDE68A">0</span></div>
+      </div>
+    </div>
+    <div class="stat-box" style="margin-bottom:14px">
+      <div class="row-between" style="font-size:12px;margin-bottom:10px">
+        <span style="color:#94A3B8">Обменять звезд:</span>
+        <span style="color:#38BDF8;font-weight:700">Курс: <span id="s-rate">60</span> бил. = 1 Зв.</span>
+      </div>
+      <input id="s-slider" type="range" min="0" max="10" value="1" oninput="updEx()" style="width:100%;accent-color:#38BDF8;margin-bottom:10px" />
+      <div class="row-between" style="font-size:12px;color:#CBD5E1">
+        <span>Отдаете: <strong id="ex-cost" style="color:#FFF">0</strong> бил.</span>
+        <span>Получаете: <strong id="ex-gain" style="color:#FDE68A">0</strong> зв.</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <button onclick="doEx()" class="btn-gold" style="padding:12px;font-size:12px">Обменять на Звезды</button>
+      <button onclick="closeExchange()" class="btn-ghost" style="padding:12px;font-size:12px">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- ОКНО ТЕСТОВОЙ РЕКЛАМЫ -->
+  <div id="ad-pop" class="ad-modal hidden">
+    <svg width="56" height="56" style="margin-bottom:12px"><use href="#i-play"/></svg>
+    <div style="font-size:16px;font-weight:800;margin-bottom:4px">Тестовый рекламный ролик</div>
+    <div style="font-size:12px;color:#94A3B8;margin-bottom:16px">Имитация блока AdsGram / RichAds</div>
+    <div id="ad-sec" style="font-size:24px;font-weight:800;color:#38BDF8">3 сек.</div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    let tgUser = { id: '8426837997', first_name: 'Игрок', username: 'player', photo_url: '' };
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        tgUser = Object.assign(tgUser, tg.initDataUnsafe.user);
+      }
+    }
+
+    function applyUserInfo() {
+      const name = tgUser.first_name || 'Игрок';
+      const letter = name[0].toUpperCase();
+      document.getElementById('u-name').textContent = name;
+      document.getElementById('p-name').textContent = name;
+      document.getElementById('p-id').textContent = 'ID: ' + tgUser.id + ' • Лига: Старт';
+      document.getElementById('p-ref-link').textContent = 'https://t.me/StarVaultBot?start=' + tgUser.id;
+
+      if (tgUser.photo_url) {
+        const imgTag = '<img src="' + tgUser.photo_url + '" alt="avatar" />';
+        document.getElementById('u-avatar').innerHTML = imgTag;
+        document.getElementById('p-avatar').innerHTML = imgTag;
+      } else {
+        document.getElementById('u-avatar').textContent = letter;
+        document.getElementById('p-avatar').textContent = letter;
+      }
+    }
+
+    let st = JSON.parse(localStorage.getItem('sv_mvp_v3')) || {
+      tickets: 120, stars: 0, vip: false, ads: 0, totalAds: 0, refs: 0, prizesWon: 0,
+      day: 1, calDone: false, adForCal: false, tasks: [], nftOut: false, rot: 0
+    };
+    const save = () => { localStorage.setItem('sv_mvp_v3', JSON.stringify(st)); draw(); };
+    const toast = (m) => {
+      const el = document.getElementById('toast');
+      el.textContent = m;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2300);
+    };
+
+    const calData = [{d:1,a:10},{d:2,a:5},{d:3,a:15},{d:4,a:20},{d:5,a:25},{d:6,a:30},{d:7,a:100}];
+    const taskData = [{id:'t1',t:'Канал Спонсора №1',r:15},{id:'t2',t:'Партнерский бот (Тест)',r:20},{id:'t3',t:'Наш основной канал',r:10}];
+    const prizeData = [
+      {id:'p1',n:'Подарок «Мишка»',s:15,i:'#i-gift',nft:false},
+      {id:'p2',n:'Подарок «Тортик»',s:50,i:'#i-gift',nft:false},
+      {id:'p3',n:'NFT-подарок (Редкий)',s:250,i:'#i-nft',nft:true},
+      {id:'p4',n:'Telegram Premium 3м.',s:850,i:'#i-crown',nft:false}
+    ];
+
+    function draw() {
+      const rate = st.vip ? 40 : 60, rew = st.vip ? 10 : 7;
+      document.getElementById('h-tickets').textContent = st.tickets;
+      document.getElementById('h-stars').textContent = st.stars;
+      document.getElementById('ad-rew').textContent = rew;
+      document.getElementById('ad-cnt').textContent = st.ads;
+      document.getElementById('vip-tag').classList.toggle('hidden', !st.vip);
+      document.getElementById('p-vip').classList.toggle('hidden', !st.vip);
+      document.getElementById('btn-vip').textContent = st.vip ? 'VIP Активен' : 'Тест VIP';
+
+      // Статистика в профиле
+      document.getElementById('p-ads-total').textContent = st.totalAds;
+      document.getElementById('p-refs').textContent = st.refs;
+      document.getElementById('p-tasks').textContent = st.tasks.length;
+      document.getElementById('p-prizes').textContent = st.prizesWon;
+
+      const maxT = 15 * rate, curT = st.tickets + st.stars * rate, pct = Math.min(100, Math.round(curT / maxT * 100));
+      document.getElementById('g-bar').style.width = pct + '%';
+      document.getElementById('g-pct').textContent = pct + '%';
+      document.getElementById('g-cur').textContent = curT;
+      document.getElementById('g-max').textContent = maxT;
+
+      const adBtn = document.getElementById('btn-ad');
+      adBtn.disabled = st.ads >= 10;
+      adBtn.textContent = st.ads >= 10 ? 'Лимит (10/10) на сегодня исчерпан' : 'Смотреть видео (+' + rew + ' билетов)';
+
+      document.getElementById('cal-grid').innerHTML = calData.map(c => {
+        const cur = c.d === st.day, done = c.d < st.day || (cur && st.calDone);
+        const cls = 'cal-item' + (c.d === 7 ? ' span2' : '') + (cur ? ' active' : done ? ' done' : '');
+        return '<div class="' + cls + '"><div style="font-size:10px;color:#94A3B8">День ' + c.d + '</div><div style="font-size:12px;font-weight:800;margin-top:2px">' + (done ? 'Готово' : '+' + c.a) + '</div></div>';
+      }).join('');
+
+      const cBtn = document.getElementById('btn-cal');
+      cBtn.textContent = st.calDone ? 'Получено (нажми для теста след. дня)' : st.adForCal ? 'Забрать награду Дня ' + st.day : 'Посмотрите 1 видео выше';
+      cBtn.className = st.adForCal && !st.calDone ? 'btn-primary' : 'btn-ghost';
+
+      document.getElementById('tasks-box').innerHTML = taskData.map(t => {
+        const d = st.tasks.includes(t.id);
+        return '<div class="task-card"><div><div style="font-size:12px;font-weight:700">' + t.t + '</div><div style="font-size:11px;color:#38BDF8;font-weight:700">+' + t.r + ' бил.</div></div><button onclick="doTask('' + t.id + '',' + t.r + ')" ' + (d ? 'disabled' : '') + ' class="' + (d ? 'btn-ghost' : 'btn-primary') + '" style="padding:7px 12px;font-size:11px">' + (d ? 'Готово' : 'Проверить') + '</button></div>';
+      }).join('');
+
+      document.getElementById('prizes-box').innerHTML = prizeData.map(p => {
+        const out = p.nft && st.nftOut;
+        const tag = p.nft ? '<span class="nft-tag' + (out ? ' out' : '') + '">' + (out ? 'Лимит: 0/1' : 'Лимит: 1/1 в мес.') + '</span>' : '';
+        const btnContent = out ? 'Распродано' : p.s + ' <svg width="14" height="14"><use href="#i-star"/></svg>';
+        return '<div class="prize-card"><div>' + tag + '<div class="icon-box"><svg width="28" height="28"><use href="' + p.i + '"/></svg></div><div style="font-size:12px;font-weight:700">' + p.n + '</div></div><button onclick="buy(' + p.s + ',' + p.nft + ')" ' + (out ? 'disabled' : '') + ' class="btn-gold" style="margin-top:12px;width:100%;padding:9px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px">' + btnContent + '</button></div>';
+      }).join('');
+    }
+
+    function tab(n) {
+      ['home', 'tasks', 'games', 'shop'].forEach(x => {
+        document.getElementById('t-' + x).classList.toggle('hidden', x !== n);
+        document.getElementById('nb-' + x).classList.toggle('active', x === n);
+      });
+    }
+
+    function watchAd() {
+      if (st.ads >= 10) return;
+      document.getElementById('ad-pop').classList.remove('hidden');
+      let s = 3;
+      document.getElementById('ad-sec').textContent = s + ' сек.';
+      const iv = setInterval(() => {
+        s--;
+        if (s > 0) {
+          document.getElementById('ad-sec').textContent = s + ' сек.';
+        } else {
+          clearInterval(iv);
+          document.getElementById('ad-pop').classList.add('hidden');
+          const r = st.vip ? 10 : 7;
+          st.tickets += r;
+          st.ads++;
+          st.totalAds++;
+          st.adForCal = true;
+          save();
+          toast('+' + r + ' билетов начислено!');
+        }
+      }, 1000);
+    }
+
+    function claimCal() {
+      if (st.calDone) {
+        st.day = st.day >= 7 ? 1 : st.day + 1;
+        st.calDone = false;
+        st.adForCal = false;
+        save();
+        toast('Тест: День ' + st.day);
+        return;
+      }
+      if (!st.adForCal) { toast('Сначала посмотрите 1 видео'); return; }
+      const r = calData.find(x => x.d === st.day).a;
+      st.tickets += r;
+      st.calDone = true;
+      save();
+      toast('Награда дня: +' + r + ' билетов');
+    }
+
+    function toggleVip() {
+      st.vip = !st.vip;
+      save();
+      toast(st.vip ? 'VIP включен (40:1)' : 'VIP выключен (60:1)');
+    }
+
+    function doTask(id, r) {
+      if (!st.tasks.includes(id)) {
+        st.tasks.push(id);
+        st.tickets += r;
+        save();
+        toast('+' + r + ' билетов за задание');
+      }
+    }
+
+    function addFriend() {
+      st.tickets += 50;
+      st.refs += 1;
+      save();
+      toast('+50 билетов за друга');
+    }
+
+    function copyRef() {
+      const link = document.getElementById('p-ref-link').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(link);
+      toast('Реферальная ссылка скопирована!');
+    }
+
+    let spinning = false;
+    function spin() {
+      if (spinning) return;
+      if (st.tickets < 100) { toast('Нужно 100 билетов'); return; }
+      spinning = true;
+      st.tickets -= 100;
+      save();
+      const pr = [20, 50, 200, 30, 120, 80];
+      const idx = Math.floor(Math.random() * 6);
+      st.rot += 1800 + (idx * 60) + 30;
+      document.getElementById('wheel').style.transform = 'rotate(' + st.rot + 'deg)';
+      setTimeout(() => {
+        spinning = false;
+        st.tickets += pr[idx];
+        save();
+        toast('Выигрыш: +' + pr[idx] + ' билетов!');
+      }, 4100);
+    }
+
+    // Окно Профиля
+    function openProfile() {
+      document.getElementById('pr-bg').classList.remove('hidden');
+      document.getElementById('pr-box').classList.add('open');
+    }
+    function closeProfile() {
+      document.getElementById('pr-bg').classList.add('hidden');
+      document.getElementById('pr-box').classList.remove('open');
+    }
+
+    // Окно Обменника
+    function openExchange() {
+      const r = st.vip ? 40 : 60, mx = Math.floor(st.tickets / r);
+      document.getElementById('s-tickets').textContent = st.tickets;
+      document.getElementById('s-stars').textContent = st.stars;
+      document.getElementById('s-rate').textContent = r;
+      const sl = document.getElementById('s-slider');
+      sl.max = mx;
+      sl.value = mx > 0 ? 1 : 0;
+      updEx();
+      document.getElementById('sh-bg').classList.remove('hidden');
+      document.getElementById('sh-box').classList.add('open');
+    }
+    function closeExchange() {
+      document.getElementById('sh-bg').classList.add('hidden');
+      document.getElementById('sh-box').classList.remove('open');
+    }
+    function updEx() {
+      const r = st.vip ? 40 : 60, v = parseInt(document.getElementById('s-slider').value) || 0;
+      document.getElementById('ex-gain').textContent = v;
+      document.getElementById('ex-cost').textContent = v * r;
+    }
+    function doEx() {
+      const r = st.vip ? 40 : 60, v = parseInt(document.getElementById('s-slider').value) || 0;
+      if (v <= 0) { toast('Минимум ' + r + ' билетов'); return; }
+      st.tickets -= v * r;
+      st.stars += v;
+      save();
+      closeExchange();
+      toast('Получено +' + v + ' Звезд!');
+    }
+
+    function buy(s, nft) {
+      if (st.stars < s) { toast('Нужно ' + s + ' Звезд'); return; }
+      st.stars -= s;
+      st.prizesWon += 1;
+      if (nft) st.nftOut = true;
+      save();
+      toast('Заявка на подарок принята!');
+    }
+
+    applyUserInfo();
+    draw();
+  </script>
+</body>
+</html>

@@ -22,12 +22,12 @@ const GIFTS = [
   { slug: 'sleighbell', name: 'Бубенчик саней', price: 390, col: true, bg: '#f59e0b' }
 ];
 
-function renderGiftVisual(el, slug, size = 64) {
+function mountGiftAnim(el, slug, size = 64) {
   if (!el) return;
   const g = GIFTS.find(x => x.slug === slug) || GIFTS[0];
-  const host = ['https://', 'nft.', 'fragment.', 'com/gift/'].join('');
-  const u1 = host + g.slug + '-1.medium.jpg';
-  const u2 = host + g.slug + '-2.medium.jpg';
+  const base = ['https://', 'nft.', 'fragment.', 'com/gift/'].join('');
+  const u1 = base + g.slug + '-1.medium.jpg';
+  const u2 = base + g.slug + '-10.medium.jpg';
   el.innerHTML =
     '<div class="g3d-wrap" style="--glow:' + g.bg + ';width:' + size + 'px;height:' + size + 'px">' +
       '<img class="g3d-img" src="' + u1 + '" alt="' + g.name + '" ' +
@@ -36,4 +36,6 @@ function renderGiftVisual(el, slug, size = 64) {
     '</div>';
 }
 
-const mountGift = renderGiftVisual;
+const renderGiftVisual = mountGiftAnim;
+const mountGift = mountGiftAnim;
+const initGiftLottie = mountGiftAnim;

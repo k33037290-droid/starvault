@@ -23,12 +23,15 @@ const GIFTS = [
 ];
 
 function renderGiftVisual(el, slug, size = 64) {
+  if (!el) return;
   const g = GIFTS.find(x => x.slug === slug) || GIFTS[0];
-  const base = 'https://fragment.com' + g.slug;
+  const host = ['https://', 'nft.', 'fragment.', 'com/gift/'].join('');
+  const u1 = host + g.slug + '-1.medium.jpg';
+  const u2 = host + g.slug + '-2.medium.jpg';
   el.innerHTML =
     '<div class="g3d-wrap" style="--glow:' + g.bg + ';width:' + size + 'px;height:' + size + 'px">' +
-      '<img class="g3d-img" src="' + base + '-1.medium.jpg" alt="' + g.name + '" ' +
-      'onerror="this.onerror=null;this.src=\'' + base + '-2.medium.jpg\'">' +
+      '<img class="g3d-img" src="' + u1 + '" alt="' + g.name + '" ' +
+      'onerror="this.onerror=null;this.src=\'' + u2 + '\'">' +
       '<span class="g3d-shine"></span>' +
     '</div>';
 }

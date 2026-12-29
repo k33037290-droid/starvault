@@ -27,27 +27,30 @@
     .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
     .ct{font-size:14px;font-weight:800;display:flex;align-items:center;gap:7px}
     .tag{font-size:11px;padding:3px 8px;border-radius:7px;background:var(--s2);color:var(--mut);font-weight:700}
-    .btn{width:100%;height:44px;border:none;border-radius:12px;font-weight:800;font-size:13px;letter-spacing:.3px;text-transform:uppercase;cursor:pointer;color:#fff;background:linear-gradient(180deg,#3b8bff,#1d6ce8);box-shadow:0 4px 0 var(--blue-d);display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .08s,box-shadow .08s}
-    .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--blue-d)}
-    .btn:disabled{background:var(--s3);color:var(--mut);box-shadow:0 4px 0 #14171f;cursor:not-allowed}
-    .btn.gold{background:linear-gradient(180deg,#ffc82c,#f59e0b);color:#1a1200;box-shadow:0 4px 0 var(--gold-d)}
-    .btn.green{background:linear-gradient(180deg,#22c967,#16a34a);box-shadow:0 4px 0 var(--green-d)}
-    .btn.red{background:linear-gradient(180deg,#f87171,#dc2626);box-shadow:0 4px 0 var(--red-d)}
-    .btn.dark{background:var(--s2);border:1px solid var(--brd);box-shadow:0 4px 0 #0d0f14}
-    .btn.sm{height:36px;padding:0 14px;width:auto;font-size:11px;border-radius:10px}
+
+.btn{width:100%;height:46px;border:none;border-radius:14px;font-weight:900;font-size:13px;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;color:#fff;background:linear-gradient(180deg,#4da1ff 0%,#1a6dff 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 0 #0e44a8,0 8px 20px rgba(26,109,255,.4);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,box-shadow .08s}
+    .btn:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 #0e44a8}
+    .btn:disabled{background:#232836;color:#64748b;box-shadow:0 4px 0 #13161f;cursor:not-allowed}
+    .btn.gold{background:linear-gradient(180deg,#ffe066 0%,#f59e0b 100%);color:#241500;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 0 #b45309,0 8px 20px rgba(245,158,11,.38)}
+    .btn.green{background:linear-gradient(180deg,#34d399 0%,#059669 100%);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 0 #065f46,0 8px 20px rgba(16,185,129,.38)}
+    .btn.red{background:linear-gradient(180deg,#fb7185 0%,#e11d48 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 0 #9f1239,0 8px 20px rgba(225,29,72,.38)}
+    .btn.dark{background:linear-gradient(180deg,#262c3d 0%,#181c28 100%);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 0 #0b0d13}
+    .btn.sm{height:38px;padding:0 15px;width:auto;font-size:11px;border-radius:11px}
     .gbar{background:#0d1017;border-radius:99px;height:10px;overflow:hidden;margin:8px 0 4px;border:1px solid var(--brd)}
     .gfill{height:100%;width:0%;background:linear-gradient(90deg,#2b7fff,#18b85c);transition:width .3s}
     .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-    .hcard{background:linear-gradient(160deg,#1b2130,#12151e);border:1px solid var(--brd);border-radius:16px;padding:14px;cursor:pointer}
-    .hcard h3{font-size:14px;font-weight:800;margin:8px 0 3px}.hcard p{font-size:11px;color:var(--mut)}
+    .hcard{background:linear-gradient(155deg,#1e2638 0%,#121622 100%);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .hcard h3{font-size:15px;font-weight:900;margin:8px 0 3px}.hcard p{font-size:11px;color:var(--mut)}
     .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 14px}
     .cday{background:var(--s2);border:1px solid var(--brd);border-radius:10px;padding:7px 3px;text-align:center;font-size:10px;color:var(--mut)}
     .cday.claimed{background:rgba(24,184,92,.14);border-color:rgba(24,184,92,.5);color:var(--green)}
     .cday.today{border-color:var(--gold);color:#fff}
     .cday strong{display:block;font-size:11px;color:#fff;margin-top:2px}
-    .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .gtile{border-radius:18px;padding:14px;border:1px solid rgba(255,255,255,.1);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:148px}
-    .gtile h3{font-size:16px;font-weight:900;margin-top:8px}.gtile p{font-size:11px;color:rgba(255,255,255,.72)}
+    .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .gtile{border-radius:20px;padding:14px;border:1px solid rgba(255,255,255,.15);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:178px;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+    .gtile-art{width:68px;height:68px;margin:6px auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+    .gtile h3{font-size:16px;font-weight:900}.gtile p{font-size:11px;color:rgba(255,255,255,.78);margin-bottom:8px}
+    .gtile-play{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:6px 0;text-align:center;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
     .gscr{display:none}.gscr.active{display:block}
     .hist{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
     .hpill{padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;background:var(--s2)}
@@ -172,52 +175,53 @@
       </div>
     </section>
 <section id="tab-games" class="tab">
-      <div id="lobby">
+<div id="lobby">
         <div class="lgrid">
-          <div class="gtile" style="background:linear-gradient(155deg,#172554,#0f172a)" onclick="openGame('crash')">
-            <span class="tag" style="align-self:flex-start;color:#60a5fa">ГРАФИК</span>
-            <div><h3>Краш</h3><p>От 50 • до 15x</p></div>
+          <div class="gtile" style="background:linear-gradient(155deg,#1d4ed8 0%,#0f172a 100%)" onclick="openGame('crash')">
+            <span class="tag" style="align-self:flex-start;background:rgba(96,165,250,.2);color:#93c5fd">LIVE ГРАФИК</span>
+            <svg class="gtile-art" viewBox="0 0 64 64" fill="none">
+              <path d="M44 10C34 10 22 18 18 30L10 34L18 40L24 46L30 54L34 46C46 42 54 30 54 20C54 14 50 10 44 10Z" fill="url(#cr1)"/>
+              <circle cx="39" cy="25" r="5" fill="#0f172a" stroke="#93c5fd" stroke-width="2.5"/>
+              <path d="M16 42C11 45 9 52 9 55C12 55 19 53 22 48" fill="#f59e0b"/>
+              <defs><linearGradient id="cr1" x1="10" y1="10" x2="54" y2="54"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+            </svg>
+            <div><h3>Краш</h3><p>От 50 • до 15x</p><div class="gtile-play">Играть</div></div>
           </div>
-          <div class="gtile" style="background:linear-gradient(155deg,#064e3b,#0f172a)" onclick="openGame('mines')">
-            <span class="tag" style="align-self:flex-start;color:#34d399">5×5</span>
-            <div><h3>Мины</h3><p>От 50 • до 24x</p></div>
+
+          <div class="gtile" style="background:linear-gradient(155deg,#047857 0%,#0f172a 100%)" onclick="openGame('mines')">
+            <span class="tag" style="align-self:flex-start;background:rgba(52,211,153,.2);color:#6ee7b7">ПОЛЕ 5×5</span>
+            <svg class="gtile-art" viewBox="0 0 64 64" fill="none">
+              <polygon points="32,8 52,24 32,56 12,24" fill="url(#mn1)"/>
+              <polygon points="32,8 42,24 32,56 22,24" fill="rgba(255,255,255,.25)"/>
+              <line x1="12" y1="24" x2="52" y2="24" stroke="rgba(255,255,255,.4)" stroke-width="2"/>
+              <defs><linearGradient id="mn1" x1="12" y1="8" x2="52" y2="56"><stop stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs>
+            </svg>
+            <div><h3>Мины</h3><p>От 50 • до 24x</p><div class="gtile-play">Играть</div></div>
           </div>
-          <div class="gtile" style="background:linear-gradient(155deg,#4c1d95,#0f172a)" onclick="openGame('wheel')">
-            <span class="tag" style="align-self:flex-start;color:#c084fc">ПРИЗЫ</span>
-            <div><h3>Рулетка</h3><p>Ставка 100 • до 1000</p></div>
+
+          <div class="gtile" style="background:linear-gradient(155deg,#6d28d9 0%,#0f172a 100%)" onclick="openGame('wheel')">
+            <span class="tag" style="align-self:flex-start;background:rgba(192,132,252,.2);color:#d8b4fe">ДЖЕКПОТ</span>
+            <svg class="gtile-art" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="34" r="22" fill="url(#wh1)" stroke="#e9d5ff" stroke-width="3"/>
+              <circle cx="32" cy="34" r="7" fill="#fbbf24"/>
+              <path d="M32 12V27M32 41V56M10 34H25M39 34H54" stroke="rgba(255,255,255,.35)" stroke-width="2.5"/>
+              <polygon points="32,6 27,15 37,15" fill="#fbbf24"/>
+              <defs><linearGradient id="wh1" x1="10" y1="12" x2="54" y2="56"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#581c87"/></linearGradient></defs>
+            </svg>
+            <div><h3>Рулетка</h3><p>Ставка 100 • до 1000</p><div class="gtile-play">Крутить</div></div>
           </div>
-          <div class="gtile" style="background:linear-gradient(155deg,#7c2d12,#0f172a)" onclick="openGame('pvp')">
-            <span class="tag" style="align-self:flex-start;color:#fb923c">1 НА 1</span>
-            <div><h3>PvP Дуэль</h3><p>Ставка 100 • Приз 180</p></div>
+
+          <div class="gtile" style="background:linear-gradient(155deg,#c2410c 0%,#0f172a 100%)" onclick="openGame('pvp')">
+            <span class="tag" style="align-self:flex-start;background:rgba(251,146,60,.2);color:#fed7aa">1 НА 1</span>
+            <svg class="gtile-art" viewBox="0 0 64 64" fill="none">
+              <path d="M14 50L48 16L52 12L48 16M42 12L52 22" stroke="#fdba74" stroke-width="4" stroke-linecap="round"/>
+              <path d="M50 50L16 16L12 12L16 16M22 12L12 22" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="32" cy="32" r="9" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+            </svg>
+            <div><h3>PvP Дуэль</h3><p>Ставка 100 • Приз 180</p><div class="gtile-play">В бой</div></div>
           </div>
         </div>
-      </div>
-
-      <div id="scr-crash" class="gscr">
-        <div class="ch"><button class="btn dark sm" onclick="toLobby()">← В лобби</button><span class="tag">Краш</span></div>
-        <div class="card">
-          <div class="hist" id="cHist"><span class="hpill" style="color:var(--blue)">1.42x</span><span class="hpill" style="color:var(--green)">3.18x</span><span class="hpill" style="color:var(--red)">1.00x</span></div>
-          <div class="cwrap"><canvas id="cCanv" width="400" height="185" style="width:100%;height:100%"></canvas><div class="cover"><span id="rMult" style="color:var(--blue)">1.00x</span><div id="rStat" style="font-size:11px;color:var(--mut);font-weight:700">Готова</div></div></div>
-          <div class="chips" id="cChips"><button class="chip active" onclick="setCBet(50,this)">50</button><button class="chip" onclick="setCBet(100,this)">100</button><button class="chip" onclick="setCBet(250,this)">250</button><button class="chip" onclick="setCBet(500,this)">500</button></div>
-          <button class="btn" id="rBtn" onclick="togRocket()">Запустить за 50</button>
-        </div>
-      </div>
-
-      <div id="scr-mines" class="gscr">
-        <div class="ch"><button class="btn dark sm" onclick="toLobby()">← В лобби</button><span class="tag" id="mBadge">1.00x</span></div>
-        <div class="card">
-          <div class="chips" id="mBombs"><button class="chip" onclick="setMBombs(3,this)">3 бомбы</button><button class="chip active" onclick="setMBombs(5,this)">5 бомб</button><button class="chip" onclick="setMBombs(10,this)">10 бомб</button><button class="chip" onclick="setMBombs(20,this)">20 бомб</button></div>
-          <div class="mgrid" id="mGrid"></div>
-          <div class="chips" id="mBets"><button class="chip active" onclick="setMBet(50,this)">50</button><button class="chip" onclick="setMBet(100,this)">100</button><button class="chip" onclick="setMBet(250,this)">250</button><button class="chip" onclick="setMBet(500,this)">500</button></div>
-          <button class="btn green" id="mBtn" onclick="actMines()">Начать за 50</button>
-        </div>
-      </div>
-
-      <div id="scr-wheel" class="gscr">
-        <div class="ch"><button class="btn dark sm" onclick="toLobby()">← В лобби</button><span class="tag">Рулетка</span></div>
-        <div class="card" style="text-align:center"><div style="background:#090c12;border:1px solid var(--brd);border-radius:14px;padding:22px;margin-bottom:12px"><div id="wRes" style="font-size:28px;font-weight:900;color:var(--gold)">ДО 1 000</div></div><button class="btn gold" onclick="spinW()">Крутить за 100</button></div>
-      </div>
-
+</div>
       <div id="scr-pvp" class="gscr">
         <div class="ch"><button class="btn dark sm" onclick="toLobby()">← В лобби</button><span class="tag">Дуэль</span></div>
         <div class="card"><div style="display:flex;justify-content:space-between;background:var(--s2);padding:14px;border-radius:12px;margin-bottom:12px;font-weight:800"><span style="color:var(--blue)">ТЫ (42%)</span><span>VS</span><span style="color:var(--red)">СОПЕРНИК (58%)</span></div><button class="btn green" onclick="playPvP()">В бой за 100 (Приз 180)</button></div>
@@ -364,30 +368,32 @@
     setInterval(() => { fIdx = (fIdx + 1) % feed.length; document.getElementById('tickTxt').textContent = feed[fIdx]; }, 4500);
 
     const GIFTS = [
-      { id: 'heart', name: 'Сердце с бантом', stars: 15, plus: false, nft: false, url: 'https://lottiefiles.com', ico: '💝' },
-      { id: 'bear', name: 'Плюшевый мишка', stars: 15, plus: false, nft: false, url: 'https://fragment.com', ico: '🧸' },
-      { id: 'box', name: 'Коробка с бантом', stars: 25, plus: false, nft: false, url: 'https://lottiefiles.com', ico: '🎁' },
-      { id: 'rose', name: 'Красная роза', stars: 25, plus: false, nft: false, url: 'https://fragment.com', ico: '🌹' },
-      { id: 'cake', name: 'Торт со свечами', stars: 50, plus: false, nft: false, url: 'https://fragment.com', ico: '🎂' },
-      { id: 'bouq', name: 'Букет цветов', stars: 50, plus: false, nft: false, url: 'https://fragment.com', ico: '💐' },
-      { id: 'rock', name: 'Ракета', stars: 50, plus: false, nft: false, url: 'https://fragment.com', ico: '🚀' },
-      { id: 'cup', name: 'Золотой кубок', stars: 100, plus: false, nft: false, url: 'https://fragment.com', ico: '🏆' },
-      { id: 'ring', name: 'Кольцо с бриллиантом', stars: 100, plus: false, nft: false, url: 'https://fragment.com', ico: '💍' },
-      { id: 'diam', name: 'Бриллиант', stars: 100, plus: false, nft: false, url: 'https://fragment.com', ico: '💎' },
-      { id: 'champ', name: 'Шампанское', stars: 50, plus: false, nft: false, url: 'https://fragment.com', ico: '🍾' },
-      { id: 'santa', name: 'Шапка Санты', stars: 600, plus: true, nft: true, url: 'https://fragment.com', ico: '🎅' },
-      { id: 'wine', name: 'Пряный глинтвейн', stars: 549, plus: true, nft: true, url: 'https://fragment.com', ico: '☕' },
-      { id: 'spark', name: 'Бенгальский огонь', stars: 461, plus: true, nft: true, url: 'https://fragment.com', ico: '✨' },
-      { id: 'cane', name: 'Леденец-трость', stars: 415, plus: true, nft: true, url: 'https://fragment.com', ico: '🍬' },
-      { id: 'sock', name: 'Новогодний носок', stars: 401, plus: true, nft: true, url: 'https://fragment.com', ico: '🧦' },
-      { id: 'ging', name: 'Пряничный человечек', stars: 531, plus: true, nft: true, url: 'https://fragment.com', ico: '🍪' },
-      { id: 'bell', name: 'Колокольчики', stars: 692, plus: true, nft: true, url: 'https://fragment.com', ico: '🔔' },
-      { id: 'cheart', name: 'Пряничное сердце', stars: 507, plus: true, nft: true, url: 'https://fragment.com', ico: '🤎' },
-      { id: 'wreath', name: 'Рождественский венок', stars: 498, plus: true, nft: true, url: 'https://fragment.com', ico: '🎄' },
-      { id: 'globe', name: 'Снежный шар', stars: 683, plus: true, nft: true, url: 'https://fragment.com', ico: '🔮' },
-      { id: 'mitt', name: 'Зимние варежки', stars: 623, plus: true, nft: true, url: 'https://fragment.com', ico: '🧤' },
-      { id: 'sbell', name: 'Золотой бубенчик', stars: 1059, plus: true, nft: true, url: 'https://fragment.com', ico: '🛎️' }
+    const GIFTS = [
+      { id: 'heart', name: 'Сердце с бантом', stars: 15, plus: false, nft: false, url: 'https://gstatic.com', ico: '💝' },
+      { id: 'bear', name: 'Плюшевый мишка', stars: 15, plus: false, nft: false, url: 'https://gstatic.com', ico: '🧸' },
+      { id: 'box', name: 'Коробка с бантом', stars: 25, plus: false, nft: false, url: 'https://gstatic.com', ico: '🎁' },
+      { id: 'rose', name: 'Красная роза', stars: 25, plus: false, nft: false, url: 'https://gstatic.com', ico: '🌹' },
+      { id: 'cake', name: 'Торт со свечами', stars: 50, plus: false, nft: false, url: 'https://gstatic.com', ico: '🎂' },
+      { id: 'bouq', name: 'Букет цветов', stars: 50, plus: false, nft: false, url: 'https://gstatic.com', ico: '💐' },
+      { id: 'rock', name: 'Ракета', stars: 50, plus: false, nft: false, url: 'https://gstatic.com', ico: '🚀' },
+      { id: 'cup', name: 'Золотой кубок', stars: 100, plus: false, nft: false, url: 'https://gstatic.com', ico: '🏆' },
+      { id: 'ring', name: 'Кольцо с бриллиантом', stars: 100, plus: false, nft: false, url: 'https://gstatic.com', ico: '💍' },
+      { id: 'diam', name: 'Бриллиант', stars: 100, plus: false, nft: false, url: 'https://gstatic.com', ico: '💎' },
+      { id: 'champ', name: 'Шампанское', stars: 50, plus: false, nft: false, url: 'https://gstatic.com', ico: '🍾' },
+      { id: 'santa', name: 'Шапка Санты', stars: 600, plus: true, nft: true, url: 'https://gstatic.com', ico: '🎅' },
+      { id: 'wine', name: 'Пряный глинтвейн', stars: 549, plus: true, nft: true, url: 'https://gstatic.com', ico: '☕' },
+      { id: 'spark', name: 'Бенгальский огонь', stars: 461, plus: true, nft: true, url: 'https://gstatic.com', ico: '✨' },
+      { id: 'cane', name: 'Леденец-трость', stars: 415, plus: true, nft: true, url: 'https://gstatic.com', ico: '🍬' },
+      { id: 'sock', name: 'Новогодний носок', stars: 401, plus: true, nft: true, url: 'https://gstatic.com', ico: '🧦' },
+      { id: 'ging', name: 'Пряничный человечек', stars: 531, plus: true, nft: true, url: 'https://gstatic.com', ico: '🍪' },
+      { id: 'bell', name: 'Колокольчики', stars: 692, plus: true, nft: true, url: 'https://gstatic.com', ico: '🔔' },
+      { id: 'cheart', name: 'Пряничное сердце', stars: 507, plus: true, nft: true, url: 'https://gstatic.com', ico: '🤎' },
+      { id: 'wreath', name: 'Рождественский венок', stars: 498, plus: true, nft: true, url: 'https://gstatic.com', ico: '🎄' },
+      { id: 'globe', name: 'Снежный шар', stars: 683, plus: true, nft: true, url: 'https://gstatic.com', ico: '🔮' },
+      { id: 'mitt', name: 'Зимние варежки', stars: 623, plus: true, nft: true, url: 'https://gstatic.com', ico: '🧤' },
+      { id: 'sbell', name: 'Золотой бубенчик', stars: 1059, plus: true, nft: true, url: 'https://gstatic.com', ico: '🛎️' }
     ];
+
     let gFilt = 'all';
     function setFilt(f) {
       gFilt = f;
@@ -397,28 +403,12 @@
     }
 
     function mountAnim(el, url, ico) {
+      el.style.filter = 'drop-shadow(0 6px 14px rgba(255, 184, 0, 0.28))';
       if (!window.lottie || !url) { el.innerHTML = `<div style="font-size:44px">${ico}</div>`; return; }
       try {
         const a = lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path: url });
         a.addEventListener('data_failed', () => el.innerHTML = `<div style="font-size:44px">${ico}</div>`);
       } catch (e) { el.innerHTML = `<div style="font-size:44px">${ico}</div>`; }
-    }
-
-    function renderGifts() {
-      const grid = document.getElementById('gGrid');
-      grid.innerHTML = '';
-      const list = gFilt === 'nft' ? GIFTS.filter(x => x.nft) : GIFTS;
-      list.forEach(g => {
-        const cost = g.stars * RATE;
-        const c = document.createElement('div');
-        c.className = 'gcard';
-        c.onclick = () => askGift(g);
-        if (g.nft) c.innerHTML += `<div class="ribbon">маркет</div>`;
-        const box = document.createElement('div'); box.className = 'lbox'; c.appendChild(box);
-        c.innerHTML += `<div class="pbadge">⭐ ${g.stars}${g.plus ? '+' : ''}</div><div style="font-size:10px;color:var(--mut);margin-top:4px">${cost.toLocaleString('ru-RU')} бил.</div>`;
-        grid.appendChild(c);
-        mountAnim(c.querySelector('.lbox'), g.url, g.ico);
-      });
     }
 
     async function sendOrderTg(o) {

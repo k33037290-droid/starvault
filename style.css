@@ -291,3 +291,44 @@ canvas.game-canvas {
   padding: 9px 16px; border-radius: 99px; font-weight: 700; font-size: 12px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.5);
 }
+/* Easy Gift & RubUp 3D Neon Upgrade */
+.gcard {
+  background: radial-gradient(circle at 50% 25%, #232d45 0%, #10141f 75%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.22) !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.15) !important;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.gcard:active { transform: scale(.96); }
+.g3d-wrap {
+  position: relative;
+  border-radius: 16px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 22px -4px var(--glow, #38bdf8);
+  animation: giftFloat 3.2s ease-in-out infinite;
+  overflow: hidden;
+}
+.g3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  transform: scale(1.06);
+}
+.g3d-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,0) 45%);
+  pointer-events: none;
+}
+.spill {
+  background: linear-gradient(180deg, rgba(251,191,36,.32), rgba(217,119,6,.22)) !important;
+  border: 1px solid rgba(253,224,71,.65) !important;
+  box-shadow: 0 2px 10px rgba(245,158,11,.35);
+}
+@keyframes giftFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1.5deg); }
+}

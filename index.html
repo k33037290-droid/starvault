@@ -1,772 +1,2071 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>StarVault</title>
-<style>
-  :root {
-    --bg: #0b0e17;
-    --card: #131826;
-    --card-2: #1a2133;
-    --border: #242e47;
-    --accent: #6366f1;
-    --accent-grad: linear-gradient(135deg, #6366f1, #8b5cf6);
-    --gold: #f59e0b;
-    --green: #10b981;
-    --red: #ef4444;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; overflow-x: hidden; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StarVault</title>
+  <script src="https://telegram.org"></script>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #14171f;
+      --surface-2: #1c202b;
+      --surface-3: #252a38;
+      --primary: #2b7fff;
+      --primary-dark: #1656c2;
+      --gold: #ffb800;
+      --gold-dark: #b87d00;
+      --green: #18b85c;
+      --green-dark: #0e7a3b;
+      --red: #f04438;
+      --red-dark: #991b1b;
+      --text: #ffffff;
+      --muted: #8b93a7;
+      --border: rgba(255, 255, 255, 0.08);
+    }
 
-  /* ВЕРХНЯЯ ПАНЕЛЬ КАК НА СКРИНШОТЕ */
-  .topbar {
-    position: sticky; top: 0; z-index: 60;
-    background: rgba(11, 14, 23, 0.94); backdrop-filter: blur(12px);
-    padding: 10px 12px; border-bottom: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  .brand { display: flex; align-items: center; gap: 8px; }
-  .brand-logo { font-weight: 900; font-size: 16px; letter-spacing: -0.3px; background: linear-gradient(90deg, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
-  .online-cnt { font-size: 11px; color: var(--muted); font-weight: 700; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-  .top-controls { display: flex; align-items: center; gap: 6px; }
-  .curr-pill {
-    background: var(--card-2); border: 1px solid var(--border);
-    padding: 6px 10px; border-radius: 20px;
-    display: flex; align-items: center; gap: 6px;
-    font-size: 13px; font-weight: 800; cursor: pointer;
-    transition: transform .12s;
-  }
-  .curr-pill:active { transform: scale(0.95); }
-  .curr-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; }
-  .topup-btn {
-    background: var(--accent-grad); border: none; color: #fff;
-    padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: 800;
-    cursor: pointer; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
-  }
-  .topup-btn:active { transform: scale(0.95); }
-  .u-ava {
-    width: 30px; height: 30px; border-radius: 50%;
-    background: #1e293b; border: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 800; color: #cbd5e1;
-  }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
 
-  /* ВЫПАДАЮЩЕЕ ОКНО ВАЛЮТ + ОБМЕННИК (КАК НА СКРИНШОТЕ) */
-  .drop-bg {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(5px); z-index: 150; display: none;
-    padding: 58px 12px 12px; align-items: flex-start; justify-content: center;
-  }
-  .drop-bg.open { display: flex; animation: fadeIn .18s ease; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  .drop-panel {
-    width: 100%; max-width: 440px; background: #141927;
-    border: 1px solid var(--border); border-radius: 20px; padding: 14px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.65);
-  }
-  .drop-head { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .curr-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 12px; border-radius: 14px; margin-bottom: 6px;
-    background: rgba(255,255,255,0.02); border: 1px solid transparent;
-    cursor: pointer; transition: .15s;
-  }
-  .curr-row.selected { background: #1e263d; border-color: #3b4970; }
-  .curr-row-left { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
-  .curr-badge { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; }
-  .curr-row-right { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; }
-  .radio-ring { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #475569; display: flex; align-items: center; justify-content: center; }
-  .curr-row.selected .radio-ring { border-color: #818cf8; }
-  .curr-row.selected .radio-ring::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #818cf8; }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 12, 16, 0.94);
+      backdrop-filter: blur(14px);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
 
-  .ex-box {
-    background: #0d111c; border: 1px solid var(--border);
-    border-radius: 14px; padding: 12px; margin-top: 10px;
-  }
-  .ex-row { display: flex; gap: 8px; margin-top: 8px; }
-  .inp {
-    width: 100%; background: #141927; border: 1px solid var(--border);
-    border-radius: 10px; padding: 9px 11px; color: #fff; font-size: 13px; font-weight: 700;
-  }
-  .drop-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  /* КОНТЕНТ И ВКЛАДКИ */
-  .tab { display: none; padding: 12px; }
-  .tab.active { display: block; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
-  .card-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2b7fff, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      cursor: pointer;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
 
-  .btn { width: 100%; border: none; border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 800; color: #fff; cursor: pointer; transition: transform .12s; }
-  .btn:active { transform: scale(0.96); }
-  .btn-accent { background: var(--accent-grad); }
-  .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #090d16; }
-  .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
-  .btn-dark { background: #1e263d; border: 1px solid var(--border); color: #e2e8f0; }
-  .btn-off { background: #1e293b; color: #64748b; cursor: not-allowed; }
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
-  /* ИГРОВЫЕ БАННЕРЫ НА ГЛАВНОЙ */
-  .game-tile {
-    background: linear-gradient(180deg, #1d253b 0%, #121726 100%);
-    border: 1px solid var(--border); border-radius: 16px; padding: 12px;
-    position: relative; overflow: hidden; cursor: pointer;
-  }
-  .live-tag {
-    display: inline-flex; align-items: center; gap: 4px;
-    background: rgba(0,0,0,0.45); padding: 3px 7px; border-radius: 10px;
-    font-size: 10px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px;
-  }
-  .game-tile h4 { font-size: 15px; font-weight: 900; margin-top: 6px; }
-  .game-tile p { font-size: 11px; color: var(--muted); }
+    .brand-info h1 {
+      font-size: 15px;
+      font-weight: 800;
+    }
 
-  /* КАЛЕНДАРЬ */
-  .cal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-  .cal-day { background: #0d111c; border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 11px; }
-  .cal-day.done { border-color: var(--green); color: var(--green); }
-  .cal-day.active { border-color: #818cf8; background: rgba(99, 102, 241, 0.16); }
+    .online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--green);
+      font-weight: 600;
+    }
 
-  /* ЗАДАНИЯ */
-  .task-row { display: flex; justify-content: space-between; align-items: center; background: #0d111c; border: 1px solid var(--border); padding: 10px; border-radius: 12px; margin-bottom: 8px; gap: 8px; }
-  .task-left { display: flex; align-items: center; gap: 10px; }
-  .task-ico { width: 36px; height: 36px; border-radius: 10px; background: rgba(99,102,241,0.16); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .online-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.8s infinite;
+    }
 
-  /* КРАШ И КОЛЕСО */
-  .crash-box { background: radial-gradient(circle, #1e1b4b, #0b0e17); border: 1px solid #312e81; border-radius: 14px; height: 135px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; margin-bottom: 10px; }
-  .crash-mult { font-size: 36px; font-weight: 900; color: var(--green); z-index: 2; }
-  .rocket { position: absolute; left: 16px; bottom: 16px; font-size: 30px; transition: .1s linear; }
-  .wheel-wrap { position: relative; width: 154px; height: 154px; margin: 0 auto 12px; }
-  .wheel { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--gold); background: conic-gradient(#2563eb 0 60deg, #7c3aed 60deg 120deg, #059669 120deg 180deg, #d97706 180deg 240deg, #dc2626 240deg 300deg, #0891b2 300deg 360deg); transition: transform 3s cubic-bezier(.17,.67,.12,.99); }
-  .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 20px; z-index: 5; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
 
-  /* ВИТРИНА ПОДАРКОВ КАК В TELEGRAM */
-  .tg-shop-tabs { display: flex; gap: 6px; margin-bottom: 12px; background: #141927; padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
-  .tg-stab { flex: 1; text-align: center; padding: 7px; border-radius: 9px; font-size: 12px; font-weight: 800; color: var(--muted); cursor: pointer; }
-  .tg-stab.active { background: #242e47; color: #fff; }
+    .balance-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 6px 5px 11px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
 
-  .tg-gift-card {
-    background: #141927; border: 1px solid var(--border); border-radius: 16px;
-    padding: 10px 6px; text-align: center; position: relative; overflow: hidden;
-    display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
-    transition: transform .12s;
-  }
-  .tg-gift-card:active { transform: scale(0.95); }
-  .market-ribbon {
-    position: absolute; top: 9px; right: -22px; width: 76px;
-    background: #10b981; color: #fff; font-size: 9px; font-weight: 900;
-    transform: rotate(45deg); padding: 2px 0; text-transform: lowercase;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-  }
-  .gift-art { width: 64px; height: 64px; margin: 4px auto 6px; animation: tgSway 2.8s ease-in-out infinite; }
-  @keyframes tgSway {
-    0%, 100% { transform: rotate(-3deg) translateY(0); }
-    50% { transform: rotate(4deg) translateY(-4px) scale(1.04); }
-  }
-  .star-pill {
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.35);
-    color: #fbbf24; border-radius: 12px; padding: 4px 10px;
-    font-size: 12px; font-weight: 800; margin: 0 auto;
-  }
+    .pill-add {
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
 
-  /* НИЖНЕЕ МЕНЮ */
-  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 20, 32, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 100; }
-  .nav-btn { text-align: center; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; width: 20%; }
-  .nav-btn.active { color: #818cf8; }
-  .nav-btn div { font-size: 19px; margin-bottom: 2px; }
+    /* Живая лента выводов */
+    .live-ticker {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 14px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
 
-  .toast { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); background: #1e263d; border: 1px solid #6366f1; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; z-index: 250; opacity: 0; pointer-events: none; transition: .2s; width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-  .toast.show { opacity: 1; }
-</style>
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .container {
+      padding: 14px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* 3D-кнопки в стиле Easy Gift и RubUp (без стикеров) */
+    .eg-btn {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(180deg, #3b8bff 0%, #1d6ce8 100%);
+      box-shadow: 0 4px 0 var(--primary-dark), 0 6px 16px rgba(43, 127, 255, 0.25);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+
+    .eg-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--primary-dark);
+    }
+
+    .eg-btn:disabled {
+      background: var(--surface-3);
+      color: var(--muted);
+      box-shadow: 0 4px 0 #14171f;
+      cursor: not-allowed;
+    }
+
+    .eg-btn.gold {
+      background: linear-gradient(180deg, #ffc82c 0%, #f59e0b 100%);
+      color: #1a1200;
+      box-shadow: 0 4px 0 var(--gold-dark);
+    }
+
+    .eg-btn.gold:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--gold-dark);
+    }
+
+    .eg-btn.green {
+      background: linear-gradient(180deg, #22c967 0%, #16a34a 100%);
+      box-shadow: 0 4px 0 var(--green-dark);
+    }
+
+    .eg-btn.green:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--green-dark);
+    }
+
+    .eg-btn.red {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      box-shadow: 0 4px 0 var(--red-dark);
+    }
+
+    .eg-btn.dark {
+      background: var(--surface-2);
+      color: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 0 #0d0f14;
+    }
+
+    .eg-btn.sm {
+      height: 36px;
+      padding: 0 14px;
+      width: auto;
+      font-size: 11px;
+      border-radius: 10px;
+    }
+    /* Прогресс-бар до первого подарка */
+    .goal-bar-wrap {
+      background: #0d1017;
+      border-radius: 99px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+      border: 1px solid var(--border);
+    }
+
+    .goal-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2b7fff, #18b85c);
+      transition: width 0.3s ease;
+    }
+
+    /* Баннеры на главной */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-card {
+      background: linear-gradient(160deg, #1b2130 0%, #12151e 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+    }
+
+    .hero-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 8px 0 3px;
+    }
+
+    .hero-card p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Календарь */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 12px 0 14px;
+    }
+
+    .cal-day {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 3px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .cal-day.claimed {
+      background: rgba(24, 184, 92, 0.14);
+      border-color: rgba(24, 184, 92, 0.5);
+      color: var(--green);
+    }
+
+    .cal-day.today {
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .cal-day strong {
+      display: block;
+      font-size: 11px;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    /* Игровое лобби */
+    .games-lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .game-tile {
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 152px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s;
+    }
+
+    .game-tile:active {
+      transform: scale(0.96);
+    }
+
+    .game-tile.crash-bg {
+      background: linear-gradient(155deg, #172554 0%, #0f172a 100%);
+    }
+
+    .game-tile.mines-bg {
+      background: linear-gradient(155deg, #064e3b 0%, #0f172a 100%);
+    }
+
+    .game-tile.wheel-bg {
+      background: linear-gradient(155deg, #4c1d95 0%, #0f172a 100%);
+    }
+
+    .game-tile.pvp-bg {
+      background: linear-gradient(155deg, #7c2d12 0%, #0f172a 100%);
+    }
+
+    .game-tile h3 {
+      font-size: 16px;
+      font-weight: 900;
+      margin-top: 8px;
+    }
+
+    .game-tile p {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 2px;
+    }
+
+    .game-screen {
+      display: none;
+    }
+
+    .game-screen.active {
+      display: block;
+    }
+
+    .back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    /* Краш график */
+    .crash-history {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 10px;
+      padding-bottom: 2px;
+    }
+
+    .hist-pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .hist-pill.high { color: var(--green); border: 1px solid rgba(24, 184, 92, 0.35); }
+    .hist-pill.mid { color: var(--primary); border: 1px solid rgba(43, 127, 255, 0.35); }
+    .hist-pill.low { color: var(--red); border: 1px solid rgba(240, 68, 56, 0.35); }
+
+    .crash-canvas-wrap {
+      position: relative;
+      background: #090c12;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      height: 190px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .crash-overlay-mult {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .crash-overlay-mult span {
+      font-size: 38px;
+      font-weight: 900;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Сетка Мины 5x5 */
+    .mines-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .mine-cell {
+      aspect-ratio: 1;
+      background: linear-gradient(180deg, #252b3b 0%, #191e29 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 3px 0 #0d1017;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s;
+    }
+
+    .mine-cell:active {
+      transform: translateY(2px);
+    }
+
+    .mine-cell.safe {
+      background: linear-gradient(180deg, rgba(43, 127, 255, 0.25), rgba(24, 184, 92, 0.2));
+      border-color: var(--primary);
+      box-shadow: 0 0 12px rgba(43, 127, 255, 0.3);
+    }
+
+    .mine-cell.boom {
+      background: linear-gradient(180deg, rgba(240, 68, 56, 0.35), rgba(153, 27, 27, 0.3));
+      border-color: var(--red);
+      box-shadow: 0 0 14px rgba(240, 68, 56, 0.4);
+    }
+
+    .bet-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 0;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--surface-3);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    /* Витрина подарков как в Telegram */
+    .shop-header-text {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .filter-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pill {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--surface-3);
+      color: #fff;
+    }
+
+    .tg-gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tg-gift-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .market-ribbon {
+      position: absolute;
+      top: 11px;
+      right: -24px;
+      width: 84px;
+      background: #1eb854;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      text-align: center;
+      padding: 2px 0;
+      transform: rotate(45deg);
+      z-index: 3;
+    }
+
+    .gift-lottie-box {
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .gift-price-badge {
+      background: rgba(255, 184, 0, 0.14);
+      color: #ffc82c;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gift-tickets-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Нижняя навигация и модалки */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(14, 17, 24, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 12px;
+      z-index: 60;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 390px;
+      padding: 18px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: var(--surface-2);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    input.field {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1017;
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c2230;
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      max-width: 90%;
+    }
+  </style>
 </head>
-<body>
+    <!-- ВКЛАДКА 2: ИГРОВОЕ ЛОББИ -->
+    <section id="tab-games" class="tab-section">
+      <!-- Главное лобби выбора режима -->
+      <div id="gamesLobbyView">
+        <div class="card-header" style="margin-bottom:10px;">
+          <span class="card-title">Игровое лобби</span>
+          <span class="tag">Выбери режим</span>
+        </div>
 
-<div id="toast" class="toast"></div>
+        <div class="games-lobby-grid">
+          <div class="game-tile crash-bg" onclick="openGameScreen('crash')">
+            <span class="tag" style="align-self:flex-start;color:#60a5fa;">LIVE ГРАФИК</span>
+            <div>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              <h3>Краш</h3>
+              <p>От 50 билетов • до 15x</p>
+            </div>
+          </div>
 
-<!-- ВЕРХНЯЯ СТРОКА С ОДНОЙ ВЫБРАННОЙ ВАЛЮТОЙ -->
-<div class="topbar">
-  <div class="brand">
-    <span class="brand-logo">StarVault</span>
-    <span class="online-dot"></span>
-    <span class="online-cnt">1 248</span>
-  </div>
-  <div class="top-controls">
-    <div class="curr-pill" id="openDropBtn">
-      <span class="curr-icon" id="topCurrIcon" style="background:#f59e0b;color:#000;">🎟</span>
-      <span id="topCurrVal">450</span>
-      <span style="font-size:10px;color:var(--muted);">▾</span>
-    </div>
-    <button class="topup-btn" id="topFarmBtn">+ Фарм</button>
-    <div class="u-ava" id="uAva">K</div>
-  </div>
-</div>
+          <div class="game-tile mines-bg" onclick="openGameScreen('mines')">
+            <span class="tag" style="align-self:flex-start;color:#34d399;">ПОЛЕ 5×5</span>
+            <div>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+              <h3>Мины</h3>
+              <p>От 50 билетов • до 24x</p>
+            </div>
+          </div>
 
-<!-- ВЫПАДАЮЩЕЕ МЕНЮ ВЫБОРА ВАЛЮТЫ И ОБМЕНА НА ЗВЁЗДЫ -->
-<div class="drop-bg" id="currDrop">
-  <div class="drop-panel">
-    <div class="drop-head">
-      <span>Валюта отображения</span>
-      <span id="closeDropBtn" style="cursor:pointer;color:#fff;">✖</span>
-    </div>
+          <div class="game-tile wheel-bg" onclick="openGameScreen('wheel')">
+            <span class="tag" style="align-self:flex-start;color:#c084fc;">ДЖЕКПОТ</span>
+            <div>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="12" y1="15" x2="12" y2="22"/><line x1="2" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="22" y2="12"/></svg>
+              <h3>Рулетка</h3>
+              <p>Ставка 100 • до 1 000</p>
+            </div>
+          </div>
 
-    <div class="curr-row selected" data-c="tickets">
-      <div class="curr-row-left">
-        <div class="curr-badge" style="background:#f59e0b;color:#000;">🎟</div>
-        <span>Билеты</span>
+          <div class="game-tile pvp-bg" onclick="openGameScreen('pvp')">
+            <span class="tag" style="align-self:flex-start;color:#fb923c;">1 НА 1</span>
+            <div>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.2"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>
+              <h3>PvP Дуэль</h3>
+              <p>Ставка 100 • Приз 180</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="curr-row-right">
-        <span id="listTickets">450</span>
-        <div class="radio-ring"></div>
+
+      <!-- ЭКРАН 1: КРАШ -->
+      <div id="screen-crash" class="game-screen">
+        <div class="back-bar">
+          <button class="eg-btn dark sm" onclick="backToLobby()">← В лобби</button>
+          <span class="tag">Краш-график</span>
+        </div>
+
+        <div class="card">
+          <div class="crash-history" id="crashHistoryList">
+            <span class="hist-pill mid">1.42x</span>
+            <span class="hist-pill high">3.18x</span>
+            <span class="hist-pill low">1.00x</span>
+            <span class="hist-pill mid">1.85x</span>
+          </div>
+
+          <div class="crash-canvas-wrap">
+            <canvas id="crashCanvas" width="400" height="190" style="width:100%;height:100%;"></canvas>
+            <div class="crash-overlay-mult">
+              <span id="rocketMult" style="color:var(--primary);">1.00x</span>
+              <div id="rocketStatus" style="font-size:11px;color:var(--muted);font-weight:700;">Выбери ставку и запускай</div>
+            </div>
+          </div>
+
+          <div class="bet-chips" id="crashBetChips">
+            <button class="chip-btn active" onclick="setCrashBet(50, this)">50</button>
+            <button class="chip-btn" onclick="setCrashBet(100, this)">100</button>
+            <button class="chip-btn" onclick="setCrashBet(250, this)">250</button>
+            <button class="chip-btn" onclick="setCrashBet(500, this)">500</button>
+          </div>
+
+          <button class="eg-btn" id="rocketBtn" onclick="toggleRocket()">Запустить за 50</button>
+        </div>
       </div>
-    </div>
 
-    <div class="curr-row" data-c="stars">
-      <div class="curr-row-left">
-        <div class="curr-badge" style="background:#eab308;color:#000;">⭐</div>
-        <span>Stars (Звёзды)</span>
+      <!-- ЭКРАН 2: МИНЫ 5x5 -->
+      <div id="screen-mines" class="game-screen">
+        <div class="back-bar">
+          <button class="eg-btn dark sm" onclick="backToLobby()">← В лобби</button>
+          <span class="tag" id="minesMultBadge">Множитель: 1.00x</span>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;">
+            <span>Количество бомб на поле:</span>
+            <strong style="color:#fff;" id="minesCountLabel">5 бомб</strong>
+          </div>
+          <div class="bet-chips" id="minesBombsChips">
+            <button class="chip-btn" onclick="setMinesBombs(3, this)">3 бомбы</button>
+            <button class="chip-btn active" onclick="setMinesBombs(5, this)">5 бомб</button>
+            <button class="chip-btn" onclick="setMinesBombs(10, this)">10 бомб</button>
+            <button class="chip-btn" onclick="setMinesBombs(20, this)">20 бомб</button>
+          </div>
+
+          <div class="mines-grid" id="minesGrid"></div>
+
+          <div class="bet-chips" id="minesBetChips">
+            <button class="chip-btn active" onclick="setMinesBet(50, this)">50</button>
+            <button class="chip-btn" onclick="setMinesBet(100, this)">100</button>
+            <button class="chip-btn" onclick="setMinesBet(250, this)">250</button>
+            <button class="chip-btn" onclick="setMinesBet(500, this)">500</button>
+          </div>
+
+          <button class="eg-btn green" id="minesActionBtn" onclick="handleMinesAction()">Начать игру за 50</button>
+        </div>
       </div>
-      <div class="curr-row-right">
-        <span id="listStars">0</span>
-        <div class="radio-ring"></div>
+
+      <!-- ЭКРАН 3: РУЛЕТКА -->
+      <div id="screen-wheel" class="game-screen">
+        <div class="back-bar">
+          <button class="eg-btn dark sm" onclick="backToLobby()">← В лобби</button>
+          <span class="tag">Колесо призов</span>
+        </div>
+
+        <div class="card" style="text-align:center;">
+          <div id="wheelResultBox" style="background:#090c12;border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:12px;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Выигрышный сектор</div>
+            <div id="wheelPrizeDisplay" style="font-size:30px;font-weight:900;color:var(--gold);">1 000 MAX</div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+            Сектора: 0, 50, 100, 150, 300 или Джекпот 1 000 билетов.
+          </p>
+          <button class="eg-btn gold" id="spinWheelBtn" onclick="spinWheel()">Крутить за 100</button>
+        </div>
       </div>
-    </div>
 
-    <!-- ВСТРОЕННЫЙ ОБМЕННИК БИЛЕТОВ В ЗВЁЗДЫ -->
-    <div class="ex-box">
-      <div style="display:flex;justify-content:space-between;font-size:12px;">
-        <span style="color:var(--muted);">Обмен на Stars (150 🎟️ = 1 ⭐):</span>
-        <span style="color:var(--gold);font-weight:800;" id="exPreview">3.00 ⭐</span>
+      <!-- ЭКРАН 4: PVP ДУЭЛЬ -->
+      <div id="screen-pvp" class="game-screen">
+        <div class="back-bar">
+          <button class="eg-btn dark sm" onclick="backToLobby()">← В лобби</button>
+          <span class="tag">Банк: 180 билетов</span>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);padding:14px;border-radius:12px;margin-bottom:12px;font-weight:800;font-size:13px;">
+            <span style="color:var(--primary);">ТЫ (42%)</span>
+            <span style="color:var(--muted);">VS</span>
+            <span style="color:var(--red);">СОПЕРНИК (58%)</span>
+          </div>
+          <button class="eg-btn green" onclick="playPvP()">В бой за 100 (Приз 180)</button>
+        </div>
       </div>
-      <div class="ex-row">
-        <input type="number" id="exAmtInput" class="inp" value="450" placeholder="Кол-во билетов">
-        <button class="btn btn-dark" style="width:auto;padding:0 12px;font-size:11px;" id="exAllBtn">Всё</button>
+    </section>
+
+    <!-- ВКЛАДКА 3: ЗАДАНИЯ (С ШТРАФОМ ЗА ОТПИСКУ) -->
+    <section id="tab-tasks" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Подписки на спонсоров</span>
+          <span class="tag">+30 за канал</span>
+        </div>
+        <div style="background:rgba(240,68,56,0.12);border:1px solid rgba(240,68,56,0.35);color:#fca5a5;padding:9px 11px;border-radius:10px;font-size:11px;margin-bottom:10px;">
+          Внимание: при отписке от спонсора раньше 7 дней с баланса автоматически списывается 2× награда (-60 билетов).
+        </div>
+        <div id="sponsorTasksList"></div>
       </div>
-      <button class="btn btn-gold" style="margin-top:8px;padding:9px;" id="doExchangeBtn">Обменять в ⭐ Stars</button>
+    </section>
+
+    <!-- ВКЛАДКА 4: БИРЖА ЗАДАНИЙ -->
+    <section id="tab-market" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Разместить задание</span>
+          <span class="tag">Комиссия 20%</span>
+        </div>
+        <input class="field" id="taskTitleInput" placeholder="Название (например: Подписка на канал)" />
+        <input class="field" id="taskUrlInput" placeholder="Ссылка (https://t.me...)" />
+        <button class="eg-btn" onclick="createMarketTask()">Опубликовать за 150</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Задания игроков</span>
+          <span class="tag">+120 за выполнение</span>
+        </div>
+        <div id="userMarketList"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 5: ВИТРИНА ЖИВЫХ ПОДАРКОВ -->
+    <section id="tab-shop" class="tab-section">
+      <div class="shop-header-text">
+        Подарок можно добавить в профиль или отложить.<br/>
+        Редкий подарок можно превратить в коллекционный и затем подарить другому пользователю.
+      </div>
+
+      <div class="filter-pills">
+        <button class="filter-pill active" id="filterAllBtn" onclick="setGiftFilter('all')">Все</button>
+        <button class="filter-pill" id="filterNftBtn" onclick="setGiftFilter('collectible')">Коллекционные</button>
+      </div>
+
+      <div class="tg-gifts-grid" id="tgGiftsGrid"></div>
+    </section>
+  </main>
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Главная</span>
+    </button>
+    <button class="nav-item" data-tab="games" onclick="switchTab('games')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="17" cy="13" r="1"/></svg>
+      <span>Игры</span>
+    </button>
+    <button class="nav-item" data-tab="tasks" onclick="switchTab('tasks')">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Задания</span>
+    </button>
+    <button class="nav-item" data-tab="market" onclick="switchTab('market')">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      <span>Биржа</span>
+    </button>
+    <button class="nav-item" data-tab="shop" onclick="switchTab('shop')">
+      <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      <span>Витрина</span>
+    </button>
+  </nav>
+
+  <!-- МОДАЛКА ПОДТВЕРЖДЕНИЯ ВЫВОДА ПОДАРКА -->
+  <div class="modal-backdrop" id="giftConfirmModal">
+    <div class="modal" style="text-align:center;">
+      <div class="modal-head">
+        <h3 id="confirmGiftTitle">Подарок</h3>
+        <button class="close-btn" onclick="closeModal('giftConfirmModal')">✕</button>
+      </div>
+      <div id="confirmGiftAnim" style="width:110px;height:110px;margin:0 auto 10px;"></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Стоимость обмена:</div>
+      <div style="font-size:20px;font-weight:900;color:var(--gold);margin-bottom:12px;" id="confirmGiftCost">0 билетов</div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:14px;">
+        Заявка сразу отправится администратору в Telegram. Подарок придёт на твой аккаунт в течение 24 часов.
+      </p>
+      <button class="eg-btn gold" id="confirmGiftBuyBtn">Обменять и получить</button>
     </div>
+  </div>
 
-    <div class="drop-actions">
-      <button class="btn btn-dark" id="goShopFromDrop">🎁 Витрина</button>
-      <button class="btn btn-accent" id="goTasksFromDrop">🎬 Заработать</button>
+  <!-- МОДАЛКА ПРОФИЛЯ, РЕФЕРАЛОВ И РЕЙТИНГА -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Профиль и Рейтинг</h3>
+        <button class="close-btn" onclick="closeModal('profileModal')">✕</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+        <div class="avatar-btn" style="width:54px; height:54px; font-size:20px;" id="modalAvatar">И</div>
+        <div style="flex:1;">
+          <div style="font-weight:800; font-size:15px;" id="profileName">Игрок</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;" id="profileId">ID: —</div>
+          <div style="display:flex; gap:6px;">
+            <button class="eg-btn dark sm" onclick="triggerAvatarPicker()">Сменить фото</button>
+            <button class="eg-btn dark sm" id="resetAvatarBtn" style="display:none;color:var(--red);" onclick="resetCustomAvatar()">Сбросить</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Секретная кнопка Админ-панели (видна только владельцу ID 8426837997) -->
+      <button class="eg-btn red" id="openAdminPanelBtn" style="display:none;margin-bottom:12px;" onclick="closeModal('profileModal'); openAdminModal();">
+        Админ-панель и заявки
+      </button>
+
+      <!-- Реферальный блок -->
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:800;margin-bottom:4px;">Приглашай друзей (+50 билетов)</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+          Получай +50 билетов за каждого друга и 10% с его фарма.
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="eg-btn sm" style="flex:1;" onclick="shareReferral()">Поделиться ссылкой</button>
+          <button class="eg-btn dark sm" onclick="copyReferral()">Копия</button>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <span>Место в рейтинге</span>
+        <strong style="color:var(--gold);" id="profileRank">#1</strong>
+      </div>
+      <div class="stat-row">
+        <span>Текущий баланс</span>
+        <strong id="profileTickets">0 билетов</strong>
+      </div>
+      <div class="stat-row">
+        <span>Просмотрено реклам</span>
+        <strong id="profileTotalAds">0</strong>
+      </div>
+      <div class="stat-row" style="border:none;">
+        <span>Выведено подарков</span>
+        <strong id="profileGifts">0</strong>
+      </div>
+
+      <h4 style="margin:14px 0 8px; font-size:13px; color:var(--muted);">Таблица лидеров (по билетам)</h4>
+      <div id="leaderboardList"></div>
     </div>
   </div>
-</div>
 
-<!-- ВКЛАДКА: ГЛАВНАЯ -->
-<div id="tab-home" class="tab active">
-  <div class="grid-2" style="margin-bottom:12px;">
-    <div class="game-tile" id="tileGames">
-      <div class="live-tag"><span class="online-dot"></span> 842 играют</div>
-      <div style="font-size:38px;">🚀</div>
-      <h4>Краш и Рулетка</h4>
-      <p>Испытай удачу на билеты</p>
+  <!-- МОДАЛКА КУРСА -->
+  <div class="modal-backdrop" id="exchangeModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Курс StarVault</h3>
+        <button class="close-btn" onclick="closeModal('exchangeModal')">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+        Актуальный курс: <strong style="color:#fff;">250 билетов = 1 Star</strong>. Вывод на любой подарок доступен сразу при накоплении нужной суммы.
+      </p>
+      <div class="stat-row">
+        <span>Твои билеты:</span>
+        <strong id="modalTickets">0</strong>
+      </div>
+      <div class="stat-row" style="border:none;">
+        <span>Эквивалент в Stars:</span>
+        <strong style="color:var(--gold);" id="modalStars">0.00 ⭐</strong>
+      </div>
+      <button class="eg-btn" style="margin-top:12px;" onclick="closeModal('exchangeModal'); switchTab('shop');">
+        Открыть витрину подарков
+      </button>
     </div>
-    <div class="game-tile" id="tileShop">
-      <div class="live-tag"><span class="online-dot"></span> Подарки TG</div>
-      <div style="font-size:38px;">🧸</div>
-      <h4>Витрина 15 ⭐+</h4>
-      <p>Мишка, Роза, Торт, NFT</p>
+  </div>
+
+  <!-- СЕКРЕТНАЯ АДМИН-ПАНЕЛЬ ВЛАДЕЛЬЦА -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="color:var(--red);">Админ-панель владельца</h3>
+        <button class="close-btn" onclick="closeModal('adminModal')">✕</button>
+      </div>
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Токен бота для уведомлений в ЛС:</div>
+      <input class="field" id="adminBotTokenInput" placeholder="Вставь токен от @BotFather" />
+      <button class="eg-btn sm" style="width:100%;margin-bottom:14px;" onclick="saveAdminSettings()">Сохранить токен бота</button>
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Создать свой промокод:</div>
+      <div style="display:flex;gap:6px;margin-bottom:14px;">
+        <input class="field" id="adminNewPromoCode" style="margin-bottom:0;" placeholder="Код (напр. GIFT100)" />
+        <input class="field" id="adminNewPromoVal" style="margin-bottom:0;width:90px;" type="number" placeholder="Сумма" />
+        <button class="eg-btn green sm" onclick="addAdminPromo()">+</button>
+      </div>
+
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Ручное управление балансом (тест):</div>
+      <div style="display:flex;gap:6px;margin-bottom:14px;">
+        <button class="eg-btn dark sm" style="flex:1;" onclick="adminAddTickets(1000)">+1 000</button>
+        <button class="eg-btn dark sm" style="flex:1;" onclick="adminAddTickets(5000)">+5 000</button>
+        <button class="eg-btn red sm" onclick="adminAddTickets(-state.tickets)">Сброс в 0</button>
+      </div>
+
+      <h4 style="font-size:13px;margin-bottom:8px;">Последние заявки на вывод подарков:</h4>
+      <div id="adminOrdersList" style="font-size:12px;color:var(--muted);">Заявок пока нет</div>
     </div>
   </div>
-
-  <div class="card">
-    <div class="card-title"><span>🎬 Видео-фарм (+10 🎟️)</span><span id="adCnt" style="color:#818cf8;font-size:12px;">0 / 20</span></div>
-    <button class="btn btn-accent" id="watchAdBtn">▶ Смотреть рекламу (+10 🎟️)</button>
-  </div>
-
-  <div class="card">
-    <div class="card-title"><span>📅 Календарь наград</span><span style="font-size:11px;color:var(--muted);">1 раз в 24ч</span></div>
-    <div class="cal-grid" id="calGrid"></div>
-    <button class="btn btn-green" id="calBtn">Забрать день</button>
-  </div>
-</div>
-
-<!-- ВКЛАДКА: ИГРЫ -->
-<div id="tab-games" class="tab">
-  <div class="card">
-    <div class="card-title"><span>🚀 Краш-ракета</span><span style="font-size:12px;color:var(--gold);">Ставка: 50 🎟️</span></div>
-    <div class="crash-box">
-      <div class="crash-mult" id="cMult">1.00x</div>
-      <div class="rocket" id="cRocket">🚀</div>
-    </div>
-    <button class="btn btn-green" id="cBtn">Запустить за 50 🎟️</button>
-  </div>
-
-  <div class="card">
-    <div class="card-title"><span>⚔️ PvP Дуэль</span><span style="font-size:12px;color:var(--gold);">Ставка: 100 🎟️</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;background:#0d111c;padding:12px;border-radius:12px;margin-bottom:10px;text-align:center;">
-      <div style="width:38%;"><b style="color:#818cf8;">ТЫ</b><div style="font-size:11px;">42%</div></div>
-      <div style="font-weight:900;color:var(--gold);" id="pvpRes">VS</div>
-      <div style="width:38%;"><b style="color:var(--red);" id="pvpOpp">Соперник</b><div style="font-size:11px;">58%</div></div>
-    </div>
-    <button class="btn btn-accent" id="pvpBtn">В бой за 100 🎟️ (Приз 180)</button>
-  </div>
-
-  <div class="card">
-    <div class="card-title"><span>🎡 Колесо удачи</span><span style="font-size:12px;color:var(--muted);">Ставка: 100 🎟️</span></div>
-    <div class="wheel-wrap"><div class="pointer">🔻</div><div class="wheel" id="wheel"></div></div>
-    <button class="btn btn-gold" id="wheelBtn">Крутить за 100 🎟️</button>
-  </div>
-</div>
-
-<!-- ВКЛАДКА: ЗАДАНИЯ -->
-<div id="tab-tasks" class="tab">
-  <div class="card">
-    <div class="card-title"><span>💎 Подписки и бонусы</span></div>
-    <div id="tasksList"></div>
-  </div>
-</div>
-
-<!-- ВКЛАДКА: БИРЖА -->
-<div id="tab-ads" class="tab">
-  <div style="background:rgba(16,185,129,0.14);border:1px solid var(--green);color:var(--green);padding:8px 12px;border-radius:12px;font-size:12px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;">
-    <span>💰 Твоя комиссия владельца (20%):</span>
-    <span id="ownerFee">40 🎟️</span>
-  </div>
-  <div class="card">
-    <div class="card-title"><span>📢 Разместить задание</span></div>
-    <input type="text" id="adName" class="inp" style="margin-bottom:8px;" placeholder="Канал или бот (@username)">
-    <input type="number" id="adSum" class="inp" style="margin-bottom:8px;" value="150" placeholder="Бюджет в билетах (мин. 150)">
-    <button class="btn btn-accent" id="postAdBtn">Опубликовать (Комиссия 20%)</button>
-  </div>
-  <div class="card">
-    <div class="card-title"><span>🔥 Задания игроков</span></div>
-    <div id="userAds"></div>
-  </div>
-</div>
-
-<!-- ВКЛАДКА: ВИТРИНА ПОДАРКОВ (ТОЛЬКО ЗА ЗВЁЗДЫ, КАК НА СКРИНШОТАХ) -->
-<div id="tab-shop" class="tab">
-  <div class="tg-shop-tabs">
-    <div class="tg-stab active" data-filter="all">Все</div>
-    <div class="tg-stab" data-filter="nft">Коллекционные</div>
-  </div>
-  <div class="grid-3" id="shopGrid"></div>
-</div>
-
-<!-- НИЖНЕЕ МЕНЮ -->
-<div class="nav">
-  <div class="nav-btn active" data-tab="home"><div>🏠</div>Главная</div>
-  <div class="nav-btn" data-tab="games"><div>🎮</div>Игры</div>
-  <div class="nav-btn" data-tab="tasks"><div>📋</div>Задания</div>
-  <div class="nav-btn" data-tab="ads"><div>📢</div>Биржа</div>
-  <div class="nav-btn" data-tab="shop"><div>🎁</div>Витрина</div>
-</div>
-
-<script>
-(function() {
-  // Чёткие 3D-иллюстрации всех подарков со скриншотов Telegram
-  const art = {
-    heartBox: `<svg viewBox="0 0 100 100" width="60" height="60"><defs><radialGradient id="hb" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff85c0"/><stop offset="60%" stop-color="#ec4899"/><stop offset="100%" stop-color="#9d174d"/></radialGradient></defs><path d="M50 86 C50 86 15 62 15 36 C15 22 26 14 38 14 C44 14 48 18 50 22 C52 18 56 14 62 14 C74 14 85 22 85 36 C85 62 50 86 50 86 Z" fill="url(#hb)"/><path d="M18 44 Q50 56 82 44 L80 52 Q50 64 20 52 Z" fill="#facc15"/><ellipse cx="42" cy="48" rx="9" ry="5" transform="rotate(-20 42 48)" fill="#fde047"/><ellipse cx="58" cy="48" rx="9" ry="5" transform="rotate(20 58 48)" fill="#fde047"/><circle cx="50" cy="49" r="4" fill="#eab308"/></svg>`,
-    bear: `<svg viewBox="0 0 100 100" width="60" height="60"><defs><radialGradient id="br" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#e6b07e"/><stop offset="65%" stop-color="#b56d33"/><stop offset="100%" stop-color="#783f12"/></radialGradient></defs><circle cx="28" cy="24" r="12" fill="url(#br)"/><circle cx="72" cy="24" r="12" fill="url(#br)"/><ellipse cx="50" cy="72" rx="25" ry="21" fill="url(#br)"/><ellipse cx="50" cy="73" rx="15" ry="13" fill="#f5d0a9"/><circle cx="50" cy="40" r="23" fill="url(#br)"/><ellipse cx="50" cy="46" rx="10" ry="7" fill="#f5d0a9"/><circle cx="42" cy="36" r="2.8" fill="#1c1917"/><circle cx="58" cy="36" r="2.8" fill="#1c1917"/><ellipse cx="50" cy="43" rx="4" ry="2.8" fill="#29180d"/><ellipse cx="26" cy="66" rx="9" ry="11" transform="rotate(-25 26 66)" fill="url(#br)"/><ellipse cx="74" cy="66" rx="9" ry="11" transform="rotate(25 74 66)" fill="url(#br)"/></svg>`,
-    giftBox: `<svg viewBox="0 0 100 100" width="60" height="60"><rect x="20" y="40" width="60" height="46" rx="8" fill="#f59e0b"/><rect x="16" y="30" width="68" height="14" rx="5" fill="#fbbf24"/><rect x="44" y="30" width="12" height="56" fill="#ef4444"/><path d="M50 30 C36 14 24 22 36 30 Z" fill="#ef4444"/><path d="M50 30 C64 14 76 22 64 30 Z" fill="#dc2626"/></svg>`,
-    rose: `<svg viewBox="0 0 100 100" width="60" height="60"><path d="M50 52 L50 90" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/><path d="M50 72 Q32 64 28 74 Q38 82 50 76" fill="#22c55e"/><path d="M50 66 Q68 58 72 68 Q62 76 50 70" fill="#16a34a"/><path d="M32 34 C32 16 68 16 68 34 C68 50 56 56 50 56 C44 56 32 50 32 34 Z" fill="#e11d48"/><path d="M38 30 C42 20 58 20 62 30 C58 38 42 38 38 30 Z" fill="#fb7185"/></svg>`,
-    cake: `<svg viewBox="0 0 100 100" width="60" height="60"><rect x="20" y="48" width="60" height="34" rx="10" fill="#e2e8f0"/><path d="M20 52 Q30 62 40 52 Q50 62 60 52 Q70 62 80 52 L80 44 Q80 38 72 38 L28 38 Q20 38 20 44 Z" fill="#ffffff"/><rect x="34" y="22" width="5" height="16" rx="2" fill="#facc15"/><rect x="48" y="19" width="5" height="19" rx="2" fill="#facc15"/><rect x="62" y="22" width="5" height="16" rx="2" fill="#facc15"/><circle cx="30" cy="43" r="3.5" fill="#ef4444"/><circle cx="50" cy="43" r="3.5" fill="#ef4444"/><circle cx="70" cy="43" r="3.5" fill="#ef4444"/></svg>`,
-    bouquet: `<svg viewBox="0 0 100 100" width="60" height="60"><polygon points="34,54 66,54 54,88 46,88" fill="#16a34a"/><circle cx="34" cy="40" r="12" fill="#e11d48"/><circle cx="64" cy="42" r="12" fill="#facc15"/><circle cx="50" cy="28" r="13" fill="#ec4899"/><circle cx="48" cy="48" r="11" fill="#f43f5e"/></svg>`,
-    rocket: `<svg viewBox="0 0 100 100" width="60" height="60"><path d="M24 76 L16 86 L28 80 Z" fill="#f97316"/><path d="M32 68 C42 40 64 22 82 18 C78 36 60 58 32 68 Z" fill="#e2e8f0"/><path d="M66 22 C74 19 79 18 82 18 C82 21 81 26 78 34 Z" fill="#ef4444"/><circle cx="56" cy="44" r="7" fill="#38bdf8" stroke="#1e293b" stroke-width="2.5"/><polygon points="34,54 20,58 28,66" fill="#ef4444"/><polygon points="46,66 42,80 34,72" fill="#ef4444"/></svg>`,
-    cup: `<svg viewBox="0 0 100 100" width="60" height="60"><path d="M26 22 H74 V42 C74 58 62 66 50 66 C38 66 26 58 26 42 Z" fill="#f59e0b"/><path d="M26 28 H16 C14 28 14 46 26 46" fill="none" stroke="#d97706" stroke-width="5"/><path d="M74 28 H84 C86 28 86 46 74 46" fill="none" stroke="#d97706" stroke-width="5"/><rect x="44" y="65" width="12" height="14" fill="#d97706"/><rect x="32" y="79" width="36" height="9" rx="4" fill="#b45309"/></svg>`,
-    ring: `<svg viewBox="0 0 100 100" width="60" height="60"><circle cx="50" cy="58" r="24" fill="none" stroke="#cbd5e1" stroke-width="8"/><polygon points="50,14 64,26 50,38 36,26" fill="#38bdf8"/><polygon points="50,14 64,26 50,26" fill="#bae6fd"/></svg>`,
-    gem: `<svg viewBox="0 0 100 100" width="60" height="60"><polygon points="30,22 70,22 86,42 50,84 14,42" fill="#3b82f6"/><polygon points="30,22 70,22 50,42" fill="#93c5fd"/><polygon points="14,42 50,42 50,84" fill="#2563eb"/></svg>`,
-    champagne: `<svg viewBox="0 0 100 100" width="60" height="60"><g transform="rotate(-35 50 50)"><rect x="38" y="36" width="24" height="46" rx="6" fill="#15803d"/><rect x="45" y="18" width="10" height="20" fill="#166534"/><rect x="44" y="14" width="12" height="5" fill="#facc15"/><rect x="40" y="50" width="20" height="14" fill="#fef08a"/></g><circle cx="74" cy="24" r="3" fill="#fef08a"/><circle cx="82" cy="32" r="2.5" fill="#fff"/></svg>`,
-    ginger: `<svg viewBox="0 0 100 100" width="60" height="60"><circle cx="50" cy="28" r="14" fill="#b45309"/><rect x="36" y="40" width="28" height="30" rx="10" fill="#b45309"/><rect x="18" y="42" width="64" height="10" rx="5" fill="#b45309"/><rect x="37" y="64" width="10" height="22" rx="5" fill="#b45309"/><rect x="53" y="64" width="10" height="22" rx="5" fill="#b45309"/><circle cx="45" cy="25" r="2.2" fill="#fff"/><circle cx="55" cy="25" r="2.2" fill="#fff"/><circle cx="50" cy="49" r="2.5" fill="#ef4444"/><circle cx="50" cy="58" r="2.5" fill="#22c55e"/></svg>`,
-    bells: `<svg viewBox="0 0 100 100" width="60" height="60"><path d="M24 58 C24 38 46 38 46 58 L50 66 H20 Z" fill="#facc15"/><path d="M54 58 C54 38 76 38 76 58 L80 66 H50 Z" fill="#eab308"/><ellipse cx="42" cy="32" rx="12" ry="7" transform="rotate(-20 42 32)" fill="#ef4444"/><ellipse cx="58" cy="32" rx="12" ry="7" transform="rotate(20 58 32)" fill="#dc2626"/><circle cx="50" cy="33" r="5" fill="#b91c1c"/></svg>`,
-    globe: `<svg viewBox="0 0 100 100" width="60" height="60"><circle cx="50" cy="46" r="30" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/><polygon points="50,32 34,48 66,48" fill="#16a34a"/><rect x="44" y="48" width="12" height="12" fill="#fef3c7"/><path d="M26 74 H74 L78 86 H22 Z" fill="#92400e"/></svg>`
-  };
-
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) {
-    try {
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
       tg.expand();
-      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (u && u.first_name) document.getElementById('uAva').textContent = u.first_name[0].toUpperCase();
-    } catch (e) {}
-  }
+    }
 
-  let st = null;
-  try { st = JSON.parse(localStorage.getItem('sv_rubup_v1')); } catch (e) {}
-  if (!st) {
-    st = {
-      tickets: 450,
-      stars: 0,
-      displayCurr: 'tickets', // 'tickets' или 'stars' — вверху всегда только ОДНА валюта
-      adsToday: 0,
-      calDay: 1,
-      lastCal: 0,
-      ownerFee: 40,
-      doneTasks: [],
-      userAds: [
-        { title: "Канал Раздачи Скинов 🔥", rew: 15, left: 10 },
-        { title: "Бот Конкурсов Telegram ⭐", rew: 20, left: 6 }
+    const OWNER_TELEGRAM_ID = 8426837997;
+    const RATE_TICKETS_PER_STAR = 250;
+    const AD_REWARD = 10;
+    const MAX_DAILY_ADS = 25;
+
+    const now = new Date();
+    const currentMonthKey = `${now.getFullYear()}-${now.getMonth() + 1}`;
+    const todayDateStr = now.toISOString().split('T')[0];
+    const monthNames = [
+      'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+      'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+    ];
+
+    const calendarRewards = Array.from({ length: 30 }, (_, i) => {
+      const day = i + 1;
+      if (day % 10 === 0) return 40;
+      if (day % 5 === 0) return 25;
+      return 15;
+    });
+
+    let state = JSON.parse(localStorage.getItem('starvault_final_v1')) || {
+      tickets: 0,
+      totalAds: 0,
+      dailyAds: 0,
+      lastAdDate: todayDateStr,
+      calMonth: currentMonthKey,
+      calClaimedDays: [],
+      lastCalClaimDate: '',
+      lastFreeCaseDate: '',
+      giftsClaimed: 0,
+      customAvatar: '',
+      usedPromos: [],
+      customPromos: { 'START50': 50, 'VAULT25': 25 },
+      botToken: '',
+      orders: [],
+      completedSponsors: [],
+      marketTasks: [
+        { id: 1, title: 'Подписка на StarVault News', url: 'https://t.me', reward: 120, done: false }
       ]
     };
-  }
-  let shopFilter = 'all';
 
-  function save() {
-    try { localStorage.setItem('sv_rubup_v1', JSON.stringify(st)); } catch (e) {}
-    render();
-  }
-
-  function toast(m) {
-    const t = document.getElementById('toast');
-    t.textContent = m;
-    t.classList.add('show');
-    clearTimeout(t._tm);
-    t._tm = setTimeout(() => t.classList.remove('show'), 2500);
-  }
-
-  function goTab(id) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-' + id).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => {
-      b.classList.toggle('active', b.getAttribute('data-tab') === id);
-    });
-  }
-
-  document.querySelectorAll('.nav-btn').forEach(b => {
-    b.addEventListener('click', () => goTab(b.getAttribute('data-tab')));
-  });
-  document.getElementById('tileGames').addEventListener('click', () => goTab('games'));
-  document.getElementById('tileShop').addEventListener('click', () => goTab('shop'));
-  document.getElementById('topFarmBtn').addEventListener('click', () => goTab('tasks'));
-
-  // Выпадающее меню выбора валюты + обменник в Stars
-  const drop = document.getElementById('currDrop');
-  document.getElementById('openDropBtn').addEventListener('click', () => {
-    document.getElementById('exAmtInput').value = st.tickets;
-    updateExPreview();
-    drop.classList.add('open');
-  });
-  document.getElementById('closeDropBtn').addEventListener('click', () => drop.classList.remove('open'));
-  drop.addEventListener('click', (e) => { if (e.target === drop) drop.classList.remove('open'); });
-
-  document.querySelectorAll('.curr-row').forEach(row => {
-    row.addEventListener('click', () => {
-      st.displayCurr = row.getAttribute('data-c');
-      save();
-    });
-  });
-
-  function updateExPreview() {
-    const val = Math.max(0, parseInt(document.getElementById('exAmtInput').value, 10) || 0);
-    document.getElementById('exPreview').textContent = `${(val / 150).toFixed(2)} ⭐`;
-  }
-  document.getElementById('exAmtInput').addEventListener('input', updateExPreview);
-  document.getElementById('exAllBtn').addEventListener('click', () => {
-    document.getElementById('exAmtInput').value = st.tickets;
-    updateExPreview();
-  });
-
-  document.getElementById('doExchangeBtn').addEventListener('click', () => {
-    const amt = parseInt(document.getElementById('exAmtInput').value, 10) || 0;
-    if (amt < 150) return toast('Минимум для обмена — 150 🎟️ (1 ⭐)');
-    if (amt > st.tickets) return toast('Недостаточно билетов на балансе!');
-    const gotStars = Math.floor(amt / 150);
-    const spentTickets = gotStars * 150;
-    st.tickets -= spentTickets;
-    st.stars += gotStars;
-    st.displayCurr = 'stars';
-    toast(`✅ Обменяно ${spentTickets} 🎟️ ➔ +${gotStars} ⭐!`);
-    drop.classList.remove('open');
-    save();
-  });
-
-  document.getElementById('goShopFromDrop').addEventListener('click', () => {
-    drop.classList.remove('open');
-    goTab('shop');
-  });
-  document.getElementById('goTasksFromDrop').addEventListener('click', () => {
-    drop.classList.remove('open');
-    goTab('tasks');
-  });
-
-  // Видео-фарм и Календарь (строго 1 раз в 24 часа)
-  document.getElementById('watchAdBtn').addEventListener('click', () => {
-    if (st.adsToday >= 20) return toast('Лимит рекламы на сегодня исчерпан!');
-    st.tickets += 10;
-    st.adsToday++;
-    toast('🎬 Видео просмотрено: +10 🎟️');
-    save();
-  });
-
-  const calRew = new Array(10, 15, 25, 35, 50, 75, 150);
-  function renderCal() {
-    const g = document.getElementById('calGrid');
-    g.innerHTML = '';
-    const can = (Date.now() - st.lastCal) >= 86400000;
-    for (let i = 0; i < calRew.length; i++) {
-      const d = i + 1;
-      let c = 'cal-day', txt = `+${calRew[i]}`;
-      if (d < st.calDay) { c += ' done'; txt = '✅'; }
-      else if (d === st.calDay && can) { c += ' active'; }
-      g.innerHTML += `<div class="${c}"><b>Д${d}</b><span>${txt}</span></div>`;
+    if (state.lastAdDate !== todayDateStr) {
+      state.dailyAds = 0;
+      state.lastAdDate = todayDateStr;
     }
-    const b = document.getElementById('calBtn');
-    if (can) {
-      b.className = 'btn btn-green';
-      b.textContent = `Забрать День ${st.calDay} (+${calRew[st.calDay - 1]} 🎟️)`;
-    } else {
-      const ms = 86400000 - (Date.now() - st.lastCal);
-      b.className = 'btn btn-off';
-      b.textContent = `⏳ Через ${Math.floor(ms / 3600000)}ч ${Math.floor((ms % 3600000) / 60000)}м`;
+
+    if (state.calMonth !== currentMonthKey) {
+      state.calMonth = currentMonthKey;
+      state.calClaimedDays = [];
+      state.lastCalClaimDate = '';
     }
-  }
-  document.getElementById('calBtn').addEventListener('click', () => {
-    if ((Date.now() - st.lastCal) < 86400000) return toast('Награда доступна 1 раз в 24 часа!');
-    const r = calRew[st.calDay - 1];
-    st.tickets += r;
-    st.lastCal = Date.now();
-    st.calDay = st.calDay >= 7 ? 1 : st.calDay + 1;
-    toast(`🎉 Получено +${r} 🎟️!`);
-    save();
-  });
 
-  // Задания
-  const tasks = new Array(
-    { id: 's1', ico: '📢', t: 'Подписка на спонсора #1', r: 25 },
-    { id: 's2', ico: '🔥', t: 'Подписка на спонсора #2', r: 25 },
-    { id: 'b1', ico: '🤖', t: 'Запуск партнёрского бота', r: 35 },
-    { id: 'rf', ico: '👥', t: 'Пригласить друга (+60 🎟️)', r: 60 }
-  );
-  function renderTasks() {
-    const el = document.getElementById('tasksList');
-    el.innerHTML = '';
-    tasks.forEach(x => {
-      const ok = st.doneTasks.includes(x.id);
-      const row = document.createElement('div');
-      row.className = 'task-row';
-      row.innerHTML = `<div class="task-left"><div class="task-ico">${x.ico}</div><div><h5 style="font-size:13px">${x.t}</h5><span style="font-size:11px;color:var(--gold)">+${x.r} 🎟️</span></div></div>`;
-      const btn = document.createElement('button');
-      btn.className = `btn ${ok ? 'btn-off' : 'btn-accent'}`;
-      btn.style.cssText = 'width:auto;padding:8px 12px;font-size:12px;';
-      btn.textContent = ok ? 'Готово' : 'Забрать';
-      btn.addEventListener('click', () => {
-        if (st.doneTasks.includes(x.id)) return;
-        if (x.id !== 'rf') st.doneTasks.push(x.id);
-        st.tickets += x.r;
-        toast(`✅ +${x.r} 🎟️`);
-        save();
-      });
-      row.appendChild(btn);
-      el.appendChild(row);
-    });
-  }
-
-  // Игры (экономика в пользу владельца: игроки на дистанции сливают билеты)
-  let cRun = false, cTimer = null, mult = 1.0;
-  document.getElementById('cBtn').addEventListener('click', () => {
-    const btn = document.getElementById('cBtn'), mEl = document.getElementById('cMult'), rEl = document.getElementById('cRocket');
-    if (!cRun) {
-      if (st.tickets < 50) return toast('Нужно 50 🎟️!');
-      st.tickets -= 50;
-      save();
-      cRun = true;
-      mult = 1.0;
-      // 35% шанс раннего взрыва (1.03x - 1.25x), чтобы игрок сливал билеты
-      const boom = Math.random() < 0.35 ? +(1.03 + Math.random() * 0.22).toFixed(2) : +(1.25 + Math.random() * 1.45).toFixed(2);
-      btn.className = 'btn btn-gold';
-      cTimer = setInterval(() => {
-        mult = +(mult + 0.04).toFixed(2);
-        mEl.textContent = mult.toFixed(2) + 'x';
-        mEl.style.color = '#10b981';
-        const p = Math.min((mult - 1) * 45, 70);
-        rEl.style.left = (16 + p * 2.5) + 'px';
-        rEl.style.bottom = (16 + p) + 'px';
-        btn.textContent = `Забрать ${Math.floor(50 * mult)} 🎟️`;
-        if (mult >= boom) {
-          clearInterval(cTimer);
-          cRun = false;
-          mEl.textContent = `💥 ${boom}x`;
-          mEl.style.color = '#ef4444';
-          btn.className = 'btn btn-green';
-          btn.textContent = 'Запустить за 50 🎟️';
-          rEl.style.left = '16px';
-          rEl.style.bottom = '16px';
-          toast('💥 Ракета взорвалась!');
-        }
-      }, 100);
-    } else {
-      clearInterval(cTimer);
-      cRun = false;
-      const win = Math.floor(50 * mult);
-      st.tickets += win;
-      btn.className = 'btn btn-green';
-      btn.textContent = 'Запустить за 50 🎟️';
-      rEl.style.left = '16px';
-      rEl.style.bottom = '16px';
-      toast(`🚀 Забрано +${win} 🎟️!`);
-      save();
+    function saveState() {
+      localStorage.setItem('starvault_final_v1', JSON.stringify(state));
+      renderAll();
     }
-  });
 
-  document.getElementById('pvpBtn').addEventListener('click', () => {
-    if (st.tickets < 100) return toast('Нужно 100 🎟️!');
-    st.tickets -= 100;
-    const opps = new Array('Alex_TON', 'Wolf777', 'DimaPro', 'RubKing');
-    document.getElementById('pvpOpp').textContent = opps[Math.floor(Math.random() * opps.length)];
-    document.getElementById('pvpRes').textContent = '🎲';
-    save();
-    setTimeout(() => {
-      st.ownerFee += 20;
-      if (Math.random() < 0.42) {
-        st.tickets += 180;
-        document.getElementById('pvpRes').textContent = '🏆';
-        toast('⚔️ Победа! +180 🎟️');
-      } else {
-        document.getElementById('pvpRes').textContent = '💀';
-        toast('Соперник оказался сильнее!');
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user || {
+      id: OWNER_TELEGRAM_ID,
+      first_name: 'Игрок',
+      username: 'player',
+      photo_url: ''
+    };
+
+    const fakeTickerFeed = [
+      'Последний вывод: @maksim_k вывел Плюшевого мишку (15 ⭐)',
+      'Последний вывод: @alina_tg вывела Красную розу (25 ⭐)',
+      'Последний вывод: @dima_pro вывел Торт со свечами (50 ⭐)',
+      'Последний вывод: @vika_star вывела Сердце с бантом (15 ⭐)'
+    ];
+    let tickerIdx = 0;
+    setInterval(() => {
+      tickerIdx = (tickerIdx + 1) % fakeTickerFeed.length;
+      document.getElementById('liveTickerText').textContent = fakeTickerFeed[tickerIdx];
+    }, 4500);
+// Каталог живых подарков Telegram (Fragment CDN + резервная графика)
+    const TG_GIFTS_CATALOG = [
+      { id: 'heart_box', name: 'Сердце с бантом', stars: 15, plus: false, market: false, lottie: 'https://lottiefiles.com', fallbackSvg: 'heart_box' },
+      { id: 'teddy_bear', name: 'Плюшевый мишка', stars: 15, plus: false, market: false, lottie: 'https://fragment.com', fallbackSvg: 'teddy' },
+      { id: 'gift_box', name: 'Коробка с бантом', stars: 25, plus: false, market: false, lottie: 'https://lottiefiles.com', fallbackSvg: 'giftbox' },
+      { id: 'red_rose', name: 'Красная роза', stars: 25, plus: false, market: false, lottie: 'https://fragment.com', fallbackSvg: 'rose' },
+      { id: 'bday_cake', name: 'Торт со свечами', stars: 50, plus: false, market: false, lottie: 'https://fragment.com', fallbackSvg: 'cake' },
+      { id: 'bouquet', name: 'Букет цветов', stars: 50, plus: false, market: false, lottie: 'https://fragment.com', fallbackSvg: 'bouquet' },
+      { id: 'rocket', name: 'Ракета', stars: 50, plus: false, market: false, lottie: 'https://fragment.com', fallbackSvg: 'rocket' },
+      { id: 'trophy', name: 'Золотой кубок', stars: 100, plus: false, market: false, lottie: 'https://fragment.com', fallbackSvg: 'trophy' },
+      { id: 'ring', name: 'Кольцо с бриллиантом', stars: 100, plus: false, market: false, lottie: 'https://fragment.com', fallbackSvg: 'ring' },
+      { id: 'diamond', name: 'Бриллиант', stars: 100, plus: false, market: false, lottie: 'https://fragment.com', fallbackSvg: 'diamond' },
+      { id: 'champagne', name: 'Шампанское', stars: 50, plus: false, market: false, lottie: 'https://fragment.com', fallbackSvg: 'champagne' },
+      { id: 'santahat', name: 'Шапка Санты', stars: 600, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'santahat' },
+      { id: 'spicedwine', name: 'Пряный глинтвейн', stars: 549, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'spicedwine' },
+      { id: 'sparkler', name: 'Бенгальский огонь', stars: 461, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'sparkler' },
+      { id: 'candycane', name: 'Леденец-трость', stars: 415, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'candycane' },
+      { id: 'xmasstocking', name: 'Новогодний носок', stars: 401, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'stocking' },
+      { id: 'gingercookie', name: 'Пряничный человечек', stars: 531, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'ginger' },
+      { id: 'jinglebells', name: 'Колокольчики', stars: 692, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'bells' },
+      { id: 'cookieheart', name: 'Пряничное сердце', stars: 507, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'cookieheart' },
+      { id: 'winterwreath', name: 'Рождественский венок', stars: 498, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'wreath' },
+      { id: 'snowglobe', name: 'Снежный шар', stars: 683, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'snowglobe' },
+      { id: 'snowmittens', name: 'Зимние варежки', stars: 623, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'mittens' },
+      { id: 'sleighbell', name: 'Золотой бубенчик', stars: 1059, plus: true, market: true, lottie: 'https://fragment.com', fallbackSvg: 'sleighbell' }
+    ];
+
+    let currentGiftFilter = 'all';
+
+    function setGiftFilter(filter) {
+      currentGiftFilter = filter;
+      document.getElementById('filterAllBtn').classList.toggle('active', filter === 'all');
+      document.getElementById('filterNftBtn').classList.toggle('active', filter === 'collectible');
+      renderTgGifts();
+    }
+
+    function getFallbackGraphic(type) {
+      const map = {
+        heart_box: '💝', teddy: '🧸', giftbox: '🎁', rose: '🌹', cake: '🎂',
+        bouquet: '💐', rocket: '🚀', trophy: '🏆', ring: '💍', diamond: '💎',
+        champagne: '🍾', santahat: '🎅', spicedwine: '☕', sparkler: '✨',
+        candycane: '🍬', stocking: '🧦', ginger: '🍪', bells: '🔔',
+        cookieheart: '🤎', wreath: '🎄', snowglobe: '🔮', mittens: '🧤', sleighbell: '🛎️'
+      };
+      return `<div style="font-size:46px;line-height:1;animation:pulse 2.2s infinite;">${map[type] || '🎁'}</div>`;
+    }
+
+    function mountLottie(container, url, fallbackType) {
+      if (!window.lottie || !url) {
+        container.innerHTML = getFallbackGraphic(fallbackType);
+        return;
       }
-      save();
-    }, 800);
-  });
-
-  let deg = 0;
-  document.getElementById('wheelBtn').addEventListener('click', () => {
-    if (st.tickets < 100) return toast('Нужно 100 🎟️!');
-    st.tickets -= 100;
-    // Средний возврат ~65 билетов при ставке 100 — игрок теряет 35% на дистанции
-    const prizes = new Array(10, 20, 40, 60, 110, 150);
-    const win = prizes[Math.floor(Math.random() * prizes.length)];
-    deg += 1080 + Math.floor(Math.random() * 360);
-    document.getElementById('wheel').style.transform = `rotate(${deg}deg)`;
-    save();
-    setTimeout(() => {
-      st.tickets += win;
-      toast(`🎡 Выпало: +${win} 🎟️`);
-      save();
-    }, 3000);
-  });
-
-  // Биржа объявлений
-  document.getElementById('postAdBtn').addEventListener('click', () => {
-    const title = document.getElementById('adName').value.trim();
-    const sum = parseInt(document.getElementById('adSum').value, 10);
-    if (!title || isNaN(sum) || sum < 150 || st.tickets < sum) {
-      return toast('Введи канал и бюджет от 150 🎟️!');
+      try {
+        const anim = lottie.loadAnimation({
+          container: container,
+          renderer: 'svg',
+          loop: true,
+          autoplay: true,
+          path: url
+        });
+        anim.addEventListener('data_failed', () => {
+          container.innerHTML = getFallbackGraphic(fallbackType);
+        });
+      } catch (e) {
+        container.innerHTML = getFallbackGraphic(fallbackType);
+      }
     }
-    st.tickets -= sum;
-    const fee = Math.floor(sum * 0.2);
-    st.ownerFee += fee;
-    st.userAds.unshift({ title: title, rew: 15, left: Math.max(1, Math.floor((sum - fee) / 15)) });
-    document.getElementById('adName').value = '';
-    toast(`📢 Опубликовано! Комиссия: +${fee} 🎟️`);
-    save();
-  });
 
-  function renderUserAds() {
-    const el = document.getElementById('userAds');
-    el.innerHTML = '';
-    st.userAds.forEach((a, i) => {
-      if (a.left <= 0) return;
-      const row = document.createElement('div');
-      row.className = 'task-row';
-      row.innerHTML = `<div class="task-left"><div class="task-ico">📣</div><div><h5 style="font-size:13px">${a.title}</h5><span style="font-size:11px;color:var(--gold)">+${a.rew} 🎟️ • Ост: ${a.left}</span></div></div>`;
-      const btn = document.createElement('button');
-      btn.className = 'btn btn-green';
-      btn.style.cssText = 'width:auto;padding:8px 12px;font-size:12px;';
-      btn.textContent = 'Жми';
-      btn.addEventListener('click', () => {
-        st.userAds[i].left--;
-        st.tickets += a.rew;
-        toast(`✅ +${a.rew} 🎟️`);
-        save();
+    function renderTgGifts() {
+      const grid = document.getElementById('tgGiftsGrid');
+      grid.innerHTML = '';
+
+      const list = currentGiftFilter === 'collectible'
+        ? TG_GIFTS_CATALOG.filter(g => g.market)
+        : TG_GIFTS_CATALOG;
+
+      list.forEach(g => {
+        const costTickets = g.stars * RATE_TICKETS_PER_STAR;
+        const card = document.createElement('div');
+        card.className = 'tg-gift-card';
+        card.onclick = () => openGiftConfirm(g);
+
+        if (g.market) {
+          const ribbon = document.createElement('div');
+          ribbon.className = 'market-ribbon';
+          ribbon.textContent = 'маркет';
+          card.appendChild(ribbon);
+        }
+
+        const animBox = document.createElement('div');
+        animBox.className = 'gift-lottie-box';
+        card.appendChild(animBox);
+
+        const priceBadge = document.createElement('div');
+        priceBadge.className = 'gift-price-badge';
+        priceBadge.innerHTML = `
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffc82c"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>${g.stars.toLocaleString('ru-RU')}${g.plus ? '+' : ''}</span>
+        `;
+        card.appendChild(priceBadge);
+
+        const subTickets = document.createElement('div');
+        subTickets.className = 'gift-tickets-sub';
+        subTickets.textContent = `${costTickets.toLocaleString('ru-RU')} билетов`;
+        card.appendChild(subTickets);
+
+        grid.appendChild(card);
+        mountLottie(animBox, g.lottie, g.fallbackSvg);
       });
-      row.appendChild(btn);
-      el.appendChild(row);
-    });
-  }
+          }// Отправка уведомления о выводе подарка тебе в личку Telegram
+    async function notifyOwnerAboutOrder(order) {
+      if (!state.botToken) return;
+      const text =
+        `🎁 НОВАЯ ЗАЯВКА НА ВЫВОД!\n\n` +
+        `👤 Игрок: ${order.userName} (${order.username ? '@' + order.username : 'без юзернейма'})\n` +
+        `🆔 ID: ${order.userId}\n` +
+        `🎀 Подарок: ${order.giftName} (${order.stars} ⭐)\n` +
+        `🎟 Списано: ${order.cost} билетов\n` +
+        `🎬 Просмотрено реклам: ${order.totalAds}\n` +
+        `🕒 Время: ${order.time}`;
 
-  // ВИТРИНА ПОДАРКОВ (КАК НА СКРИНШОТАХ TELEGRAM, ПОКУПКА ТОЛЬКО ЗА ЗВЁЗДЫ)
-  const gifts = new Array(
-    { key: 'heartBox', name: 'Сердце', price: 15, nft: false },
-    { key: 'bear', name: 'Мишка', price: 15, nft: false },
-    { key: 'giftBox', name: 'Подарок', price: 25, nft: false },
-    { key: 'rose', name: 'Роза', price: 25, nft: false },
-    { key: 'cake', name: 'Тортик', price: 50, nft: false },
-    { key: 'bouquet', name: 'Букет', price: 50, nft: false },
-    { key: 'rocket', name: 'Ракета', price: 50, nft: false },
-    { key: 'cup', name: 'Кубок', price: 100, nft: false },
-    { key: 'ring', name: 'Кольцо', price: 100, nft: false },
-    { key: 'gem', name: 'Кристалл', price: 100, nft: false },
-    { key: 'champagne', name: 'Шампанское', price: 50, nft: false },
-    { key: 'ginger', name: 'Пряник NFT', price: 531, nft: true },
-    { key: 'bells', name: 'Колокольчики', price: 693, nft: true },
-    { key: 'globe', name: 'Шар NFT', price: 684, nft: true }
-  );
+      try {
+        await fetch(`https://telegram.org{state.botToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: OWNER_TELEGRAM_ID,
+            text: text
+          })
+        });
+      } catch (e) {}
+    }
 
-  document.querySelectorAll('.tg-stab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      shopFilter = tab.getAttribute('data-filter');
-      document.querySelectorAll('.tg-stab').forEach(x => x.classList.remove('active'));
-      tab.classList.add('active');
-      renderShop();
-    });
-  });
+    function openGiftConfirm(gift) {
+      const costTickets = gift.stars * RATE_TICKETS_PER_STAR;
+      document.getElementById('confirmGiftTitle').textContent = `${gift.name} (${gift.stars} ⭐)`;
+      document.getElementById('confirmGiftCost').textContent = `${costTickets.toLocaleString('ru-RU')} билетов`;
 
-  function renderShop() {
-    const grid = document.getElementById('shopGrid');
-    grid.innerHTML = '';
-    const list = shopFilter === 'nft' ? gifts.filter(g => g.nft) : gifts;
-    list.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'tg-gift-card';
-      card.innerHTML = `
-        ${item.nft ? '<div class="market-ribbon">маркет</div>' : ''}
-        <div class="gift-art">${art[item.key]}</div>
-        <div class="star-pill">⭐ ${item.price}${item.nft ? '+' : ''}</div>
+      const animWrap = document.getElementById('confirmGiftAnim');
+      animWrap.innerHTML = '';
+      mountLottie(animWrap, gift.lottie, gift.fallbackSvg);
+
+      const buyBtn = document.getElementById('confirmGiftBuyBtn');
+      buyBtn.onclick = () => {
+        if (state.tickets < costTickets) {
+          showToast(`Не хватает билетов! Нужно ${costTickets.toLocaleString('ru-RU')}`);
+          return;
+        }
+        state.tickets -= costTickets;
+        state.giftsClaimed += 1;
+
+        const order = {
+          id: Date.now(),
+          userId: tgUser.id,
+          userName: tgUser.first_name || 'Игрок',
+          username: tgUser.username || '',
+          giftName: gift.name,
+          stars: gift.stars,
+          cost: costTickets,
+          totalAds: state.totalAds,
+          time: new Date().toLocaleString('ru-RU')
+        };
+        state.orders.unshift(order);
+        notifyOwnerAboutOrder(order);
+
+        saveState();
+        closeModal('giftConfirmModal');
+        showToast(`Заявка на «${gift.name}» отправлена! Выдача в течение 24ч.`);
+      };
+
+      document.getElementById('giftConfirmModal').classList.add('open');
+    }
+
+    // Админ-панель (видна только тебе по OWNER_TELEGRAM_ID)
+    function openAdminModal() {
+      document.getElementById('adminBotTokenInput').value = state.botToken || '';
+      const list = document.getElementById('adminOrdersList');
+      if (!state.orders.length) {
+        list.innerHTML = 'Заявок пока нет';
+      } else {
+        list.innerHTML = state.orders.map(o => `
+          <div style="background:var(--surface-2);padding:8px 10px;border-radius:10px;margin-bottom:6px;color:#fff;">
+            <strong>${o.giftName} (${o.stars} ⭐)</strong><br/>
+            Игрок: ${o.userName} (ID: ${o.userId}) • Реклам: ${o.totalAds}<br/>
+            <span style="color:var(--muted);font-size:10px;">${o.time}</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    function saveAdminSettings() {
+      state.botToken = document.getElementById('adminBotTokenInput').value.trim();
+      saveState();
+      showToast('Токен бота сохранён');
+    }
+
+    function addAdminPromo() {
+      const code = document.getElementById('adminNewPromoCode').value.trim().toUpperCase();
+      const val = parseInt(document.getElementById('adminNewPromoVal').value, 10);
+      if (!code || !val || val <= 0) {
+        showToast('Введи код и сумму');
+        return;
+      }
+      state.customPromos[code] = val;
+      document.getElementById('adminNewPromoCode').value = '';
+      document.getElementById('adminNewPromoVal').value = '';
+      saveState();
+      showToast(`Промокод ${code} (+${val}) создан`);
+    }
+
+    function adminAddTickets(amount) {
+      state.tickets = Math.max(0, state.tickets + amount);
+      saveState();
+      showToast(`Баланс обновлён: ${state.tickets}`);
+    }    // Профиль, своя аватарка и рефералы
+    function renderAvatars() {
+      const letter = (tgUser.first_name || 'И')[0].toUpperCase();
+      const photoSrc = state.customAvatar || tgUser.photo_url || '';
+      const avatarHTML = photoSrc ? `<img src="${photoSrc}" alt="ava">` : letter;
+
+      document.getElementById('headerAvatar').innerHTML = avatarHTML;
+      document.getElementById('modalAvatar').innerHTML = avatarHTML;
+      document.getElementById('profileName').textContent = tgUser.first_name + (tgUser.last_name ? ' ' + tgUser.last_name : '');
+      document.getElementById('profileId').textContent = `ID: ${tgUser.id}`;
+      document.getElementById('resetAvatarBtn').style.display = state.customAvatar ? 'inline-flex' : 'none';
+
+      // Показываем секретную кнопку Админ-панели только тебе
+      if (Number(tgUser.id) === OWNER_TELEGRAM_ID) {
+        document.getElementById('openAdminPanelBtn').style.display = 'inline-flex';
+      }
+    }
+
+    function triggerAvatarPicker() {
+      document.getElementById('avatarFileInput').click();
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 200;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          state.customAvatar = canvas.toDataURL('image/jpeg', 0.85);
+          saveState();
+          renderAvatars();
+          showToast('Фото профиля обновлено');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetCustomAvatar() {
+      state.customAvatar = '';
+      saveState();
+      renderAvatars();
+      showToast('Фото профиля сброшено');
+    }
+
+    function getReferralLink() {
+      return `https://t.me{encodeURIComponent('https://t.me_' + tgUser.id)}&text=${encodeURIComponent('Забирай бесплатные подарки Telegram в StarVault!')}`;
+    }
+
+    function shareReferral() {
+      const url = getReferralLink();
+      if (tg) tg.openTelegramLink(url);
+      else window.open(url, '_blank');
+    }
+
+    function copyReferral() {
+      const link = `https://t.me{tgUser.id}`;
+      navigator.clipboard?.writeText(link);
+      showToast('Реферальная ссылка скопирована');
+    }
+
+    // Реальный онлайн
+    function updateRealOnline() {
+      const realActiveSessions = document.visibilityState === 'visible' ? 1 : 0;
+      document.getElementById('onlineCounter').textContent = `Онлайн: ${realActiveSessions}`;
+    }
+    document.addEventListener('visibilitychange', updateRealOnline);
+
+    // Видео-фарм
+    function watchAd() {
+      if (state.dailyAds >= MAX_DAILY_ADS) {
+        showToast('Дневной лимит рекламы (25/25) исчерпан');
+        return;
+      }
+      const btn = document.getElementById('watchAdBtn');
+      btn.disabled = true;
+      btn.textContent = 'Идёт показ рекламы...';
+
+      setTimeout(() => {
+        state.tickets += AD_REWARD;
+        state.dailyAds += 1;
+        state.totalAds += 1;
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Смотреть рекламу (+10)`;
+        saveState();
+        showToast(`+${AD_REWARD} билетов начислено`);
+      }, 1500);
+    }
+
+    // Бесплатный кейс раз в 24ч
+    function openFreeCase() {
+      if (state.lastFreeCaseDate === todayDateStr) {
+        showToast('Сегодня бесплатный кейс уже открыт');
+        return;
+      }
+      if (state.dailyAds < 2) {
+        showToast('Посмотри минимум 2 рекламы за день для открытия кейса');
+        return;
+      }
+      const r = Math.random() * 100;
+      let win = 15;
+      if (r < 55) win = 15;
+      else if (r < 85) win = 30;
+      else if (r < 97) win = 60;
+      else win = 200;
+
+      state.lastFreeCaseDate = todayDateStr;
+      state.tickets += win;
+      saveState();
+      showToast(`Из бесплатного кейса выпало: +${win} билетов!`);
+    }
+
+    // Промокоды
+    function activatePromo() {
+      const input = document.getElementById('promoInput');
+      const code = input.value.trim().toUpperCase();
+      if (!code) return;
+
+      if (state.usedPromos.includes(code)) {
+        showToast('Этот промокод уже активирован');
+        return;
+      }
+      const reward = state.customPromos[code];
+      if (!reward) {
+        showToast('Неверный или истёкший промокод');
+        return;
+      }
+      state.usedPromos.push(code);
+      state.tickets += reward;
+      input.value = '';
+      saveState();
+      showToast(`Промокод ${code} активирован: +${reward} билетов!`);
+    }
+
+    // Календарь
+    function renderCalendar() {
+      document.getElementById('calendarMonthName').textContent = monthNames[now.getMonth()];
+      document.getElementById('calendarProgress').textContent = `${state.calClaimedDays.length} / 30 дн.`;
+
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      const nextDayIndex = state.calClaimedDays.length;
+
+      calendarRewards.forEach((reward, idx) => {
+        const dayNum = idx + 1;
+        const isClaimed = state.calClaimedDays.includes(dayNum);
+        const isToday = idx === nextDayIndex && state.lastCalClaimDate !== todayDateStr;
+        const div = document.createElement('div');
+        div.className = `cal-day ${isClaimed ? 'claimed' : ''} ${isToday ? 'today' : ''}`;
+        div.innerHTML = `День ${dayNum}<strong>${isClaimed ? 'Готово' : '+' + reward}</strong>`;
+        grid.appendChild(div);
+      });
+
+      const claimBtn = document.getElementById('claimCalBtn');
+      if (state.lastCalClaimDate === todayDateStr) {
+        claimBtn.disabled = true;
+        claimBtn.textContent = 'Сегодня награда получена';
+      } else if (state.dailyAds < 1) {
+        claimBtn.disabled = true;
+        claimBtn.textContent = 'Посмотри 1 рекламу сегодня';
+      } else {
+        claimBtn.disabled = false;
+        claimBtn.textContent = `Забрать День ${nextDayIndex + 1} (+${calendarRewards[nextDayIndex] || 15})`;
+      }
+    }
+
+    function claimCalendarDay() {
+      if (state.lastCalClaimDate === todayDateStr || state.dailyAds < 1) return;
+      const nextDay = state.calClaimedDays.length + 1;
+      if (nextDay > 30) return;
+
+      const reward = calendarRewards[nextDay - 1];
+      state.calClaimedDays.push(nextDay);
+      state.lastCalClaimDate = todayDateStr;
+      state.tickets += reward;
+      saveState();
+      showToast(`Календарь: +${reward} билетов`);
+    }
+    // Навигация внутри игрового лобби
+    function openGameScreen(gameId) {
+      document.getElementById('gamesLobbyView').style.display = 'none';
+      document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${gameId}`).classList.add('active');
+      if (gameId === 'mines') renderMinesGrid();
+      if (gameId === 'crash') drawCrashGraph(1.00, '#2b7fff');
+    }
+
+    function backToLobby() {
+      document.querySelectorAll('.game-screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('gamesLobbyView').style.display = 'block';
+    }
+
+    // ИГРА 1: КРАШ С ЖИВЫМ ГРАФИКОМ НА CANVAS
+    let crashBet = 50;
+    let rocketRunning = false;
+    let rocketInterval = null;
+    let currentMult = 1.00;
+    let crashPoint = 1.00;
+
+    function setCrashBet(amount, btn) {
+      if (rocketRunning) return;
+      crashBet = amount;
+      document.querySelectorAll('#crashBetChips .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('rocketBtn').textContent = `Запустить за ${crashBet}`;
+    }
+
+    function drawCrashGraph(mult, color) {
+      const canvas = document.getElementById('crashCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, (h / 5) * i);
+        ctx.lineTo(w, (h / 5) * i);
+        ctx.stroke();
+      }
+
+      const progress = Math.min(1, (mult - 1) / 4);
+      const endX = 20 + progress * (w - 40);
+      const endY = h - 20 - Math.pow(progress, 0.85) * (h - 45);
+
+      const grad = ctx.createLinearGradient(0, endY, 0, h);
+      grad.addColorStop(0, color === '#f04438' ? 'rgba(240,68,56,0.28)' : 'rgba(43,127,255,0.28)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+      ctx.beginPath();
+      ctx.moveTo(20, h - 20);
+      ctx.quadraticCurveTo(endX * 0.55, h - 20, endX, endY);
+      ctx.lineTo(endX, h - 20);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(20, h - 20);
+      ctx.quadraticCurveTo(endX * 0.55, h - 20, endX, endY);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(endX, endY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+    }
+
+    function addCrashHistory(val) {
+      const box = document.getElementById('crashHistoryList');
+      const pill = document.createElement('span');
+      const cls = val >= 2.0 ? 'high' : (val > 1.0 ? 'mid' : 'low');
+      pill.className = `hist-pill ${cls}`;
+      pill.textContent = `${val.toFixed(2)}x`;
+      box.prepend(pill);
+      if (box.children.length > 8) box.lastChild.remove();
+    }
+
+    function toggleRocket() {
+      const btn = document.getElementById('rocketBtn');
+      const multEl = document.getElementById('rocketMult');
+      const statusEl = document.getElementById('rocketStatus');
+
+      if (!rocketRunning) {
+        if (state.tickets < crashBet) {
+          showToast(`Недостаточно билетов (нужно ${crashBet})`);
+          return;
+        }
+        state.tickets -= crashBet;
+        saveState();
+
+        const r = Math.random();
+        if (r < 0.12) {
+          crashPoint = 1.00;
+        } else {
+          crashPoint = Math.max(1.05, +(0.85 / (1 - r)).toFixed(2));
+          if (crashPoint > 15) crashPoint = 15.00;
+        }
+
+        if (crashPoint === 1.00) {
+          multEl.style.color = 'var(--red)';
+          multEl.textContent = '1.00x';
+          statusEl.textContent = 'Мгновенный взрыв на старте';
+          drawCrashGraph(1.00, '#f04438');
+          addCrashHistory(1.00);
+          showToast('Краш на 1.00x');
+          return;
+        }
+
+        rocketRunning = true;
+        currentMult = 1.00;
+        multEl.style.color = 'var(--green)';
+        statusEl.textContent = 'График растёт! Успей забрать';
+        btn.className = 'eg-btn green';
+
+        rocketInterval = setInterval(() => {
+          currentMult = +(currentMult + 0.04).toFixed(2);
+          multEl.textContent = currentMult.toFixed(2) + 'x';
+          btn.textContent = `Забрать ${Math.floor(crashBet * currentMult)}`;
+          drawCrashGraph(currentMult, '#18b85c');
+
+          if (currentMult >= crashPoint) {
+            clearInterval(rocketInterval);
+            rocketRunning = false;
+            multEl.style.color = 'var(--red)';
+            multEl.textContent = crashPoint.toFixed(2) + 'x';
+            statusEl.textContent = 'Краш! Ставка сгорела';
+            drawCrashGraph(crashPoint, '#f04438');
+            addCrashHistory(crashPoint);
+            btn.className = 'eg-btn';
+            btn.textContent = `Запустить за ${crashBet}`;
+          }
+        }, 120);
+      } else {
+        clearInterval(rocketInterval);
+        rocketRunning = false;
+        const win = Math.floor(crashBet * currentMult);
+        state.tickets += win;
+        saveState();
+        multEl.style.color = 'var(--gold)';
+        statusEl.textContent = `Забрано на ${currentMult.toFixed(2)}x`;
+        addCrashHistory(crashPoint);
+        btn.className = 'eg-btn';
+        btn.textContent = `Запустить за ${crashBet}`;
+        showToast(`Выигрыш: +${win} билетов`);
+      }
+    }
+
+    // ИГРА 2: МИНЫ 5x5 (RTP 88%)
+    let minesBet = 50;
+    let minesCount = 5;
+    let minesActive = false;
+    let minesBoard = [];
+    let minesRevealed = [];
+    let minesMult = 1.00;
+
+    function setMinesBombs(count, btn) {
+      if (minesActive) return;
+      minesCount = count;
+      document.getElementById('minesCountLabel').textContent = `${count} бомб`;
+      document.querySelectorAll('#minesBombsChips .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function setMinesBet(amount, btn) {
+      if (minesActive) return;
+      minesBet = amount;
+      document.querySelectorAll('#minesBetChips .chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('minesActionBtn').textContent = `Начать игру за ${minesBet}`;
+    }
+
+    function calcMinesNextMult(openedCount) {
+      let mult = 0.88;
+      for (let i = 0; i < openedCount; i++) {
+        mult *= (25 - i) / (25 - minesCount - i);
+      }
+      return Math.max(1.05, +mult.toFixed(2));
+    }
+
+    function renderMinesGrid(revealAll = false) {
+      const grid = document.getElementById('minesGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 25; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'mine-cell';
+        const isOpened = minesRevealed.includes(i);
+        const isBomb = minesBoard[i] === 1;
+
+        if (isOpened || revealAll) {
+          if (isBomb) {
+            cell.classList.add('boom');
+            cell.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f04438" stroke-width="2.4"><circle cx="12" cy="13" r="7"/><path d="M12 6V2"/><path d="M15 4l3-2"/></svg>`;
+          } else if (isOpened) {
+            cell.classList.add('safe');
+            cell.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#2b7fff" stroke="#60a5fa" stroke-width="1.8"><polygon points="12 2 20 9 12 22 4 9 12 2"/></svg>`;
+          }
+        }
+        cell.onclick = () => clickMineCell(i);
+        grid.appendChild(cell);
+      }
+    }
+
+    function handleMinesAction() {
+      const btn = document.getElementById('minesActionBtn');
+      if (!minesActive) {
+        if (state.tickets < minesBet) {
+          showToast(`Недостаточно билетов (нужно ${minesBet})`);
+          return;
+        }
+        state.tickets -= minesBet;
+        saveState();
+
+        minesBoard = Array(25).fill(0);
+        let placed = 0;
+        while (placed < minesCount) {
+          const idx = Math.floor(Math.random() * 25);
+          if (minesBoard[idx] === 0) {
+            minesBoard[idx] = 1;
+            placed++;
+          }
+        }
+        minesRevealed = [];
+        minesActive = true;
+        minesMult = 1.00;
+        document.getElementById('minesMultBadge').textContent = 'Множитель: 1.00x';
+        btn.className = 'eg-btn gold';
+        btn.textContent = 'Выбери клетку на поле';
+        renderMinesGrid(false);
+      } else if (minesRevealed.length > 0) {
+        const win = Math.floor(minesBet * minesMult);
+        state.tickets += win;
+        minesActive = false;
+        saveState();
+        renderMinesGrid(true);
+        btn.className = 'eg-btn green';
+        btn.textContent = `Начать игру за ${minesBet}`;
+        showToast(`Мины: забрано +${win} билетов!`);
+      }
+    }
+
+    function clickMineCell(idx) {
+      if (!minesActive || minesRevealed.includes(idx)) return;
+      const btn = document.getElementById('minesActionBtn');
+
+      if (minesBoard[idx] === 1) {
+        minesActive = false;
+        renderMinesGrid(true);
+        document.getElementById('minesMultBadge').textContent = 'Взрыв! 0.00x';
+        btn.className = 'eg-btn green';
+        btn.textContent = `Начать игру за ${minesBet}`;
+        showToast('Попал на мину! Ставка сгорела');
+        return;
+      }
+
+      minesRevealed.push(idx);
+      minesMult = calcMinesNextMult(minesRevealed.length);
+      document.getElementById('minesMultBadge').textContent = `Множитель: ${minesMult.toFixed(2)}x`;
+      btn.textContent = `Забрать ${Math.floor(minesBet * minesMult)}`;
+      renderMinesGrid(false);
+    }
+    // ИГРА 3: РУЛЕТКА
+    function spinWheel() {
+      if (state.tickets < 100) {
+        showToast('Нужно 100 билетов для вращения');
+        return;
+      }
+      state.tickets -= 100;
+      const r = Math.random() * 100;
+      let prize = 0;
+      if (r < 25) prize = 0;
+      else if (r < 55) prize = 50;
+      else if (r < 80) prize = 100;
+      else if (r < 94) prize = 150;
+      else if (r < 99) prize = 300;
+      else prize = 1000;
+
+      state.tickets += prize;
+      saveState();
+      document.getElementById('wheelPrizeDisplay').textContent = prize > 0 ? `+${prize} БИЛЕТОВ` : 'ПУСТО (0)';
+      showToast(prize > 0 ? `Выпало: +${prize} билетов` : 'Пустой сектор (0)');
+    }
+
+    // ИГРА 4: PVP ДУЭЛЬ
+    function playPvP() {
+      if (state.tickets < 100) {
+        showToast('Нужно 100 билетов для входа');
+        return;
+      }
+      state.tickets -= 100;
+      if (Math.random() < 0.42) {
+        state.tickets += 180;
+        showToast('Победа в дуэли: +180 билетов');
+      } else {
+        showToast('Соперник победил (-100)');
+      }
+      saveState();
+    }
+
+    // СПОНСОРЫ И БИРЖА
+    const sponsors = [
+      { id: 'sp1', name: 'Канал спонсора #1', url: 'https://t.me' },
+      { id: 'sp2', name: 'Канал спонсора #2', url: 'https://t.me' }
+    ];
+
+    function renderSponsors() {
+      const box = document.getElementById('sponsorTasksList');
+      box.innerHTML = '';
+      sponsors.forEach(sp => {
+        const done = state.completedSponsors.includes(sp.id);
+        const row = document.createElement('div');
+        row.className = 'stat-row';
+        row.innerHTML = `
+          <div>
+            <strong>${sp.name}</strong>
+            <div style="font-size:11px; color:var(--gold); font-weight:700;">Награда: +30 билетов</div>
+          </div>
+          <button class="eg-btn sm" ${done ? 'disabled' : ''} onclick="completeSponsor('${sp.id}', '${sp.url}')">
+            ${done ? 'Выполнено' : 'Перейти'}
+          </button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function completeSponsor(id, url) {
+      if (tg) tg.openTelegramLink(url);
+      else window.open(url, '_blank');
+
+      setTimeout(() => {
+        if (!state.completedSponsors.includes(id)) {
+          state.completedSponsors.push(id);
+          state.tickets += 30;
+          saveState();
+          showToast('+30 билетов за подписку');
+        }
+      }, 2000);
+    }
+
+    function createMarketTask() {
+      const title = document.getElementById('taskTitleInput').value.trim();
+      const url = document.getElementById('taskUrlInput').value.trim();
+      if (!title || !url) {
+        showToast('Заполни название и ссылку');
+        return;
+      }
+      if (state.tickets < 150) {
+        showToast('Нужно 150 билетов для размещения');
+        return;
+      }
+      state.tickets -= 150;
+      state.marketTasks.unshift({ id: Date.now(), title, url, reward: 120, done: false });
+      document.getElementById('taskTitleInput').value = '';
+      document.getElementById('taskUrlInput').value = '';
+      saveState();
+      showToast('Задание опубликовано (комиссия 30)');
+    }
+
+    function renderMarket() {
+      const box = document.getElementById('userMarketList');
+      box.innerHTML = '';
+      state.marketTasks.forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'stat-row';
+        row.innerHTML = `
+          <div>
+            <strong>${t.title}</strong>
+            <div style="font-size:11px; color:var(--green); font-weight:700;">+${t.reward} билетов</div>
+          </div>
+          <button class="eg-btn green sm" ${t.done ? 'disabled' : ''} onclick="doMarketTask(${t.id})">
+            ${t.done ? 'Готово' : 'Выполнить'}
+          </button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function doMarketTask(id) {
+      const task = state.marketTasks.find(x => x.id === id);
+      if (!task || task.done) return;
+      window.open(task.url, '_blank');
+      task.done = true;
+      state.tickets += task.reward;
+      saveState();
+      showToast(`+${task.reward} билетов начислено`);
+    }
+
+    // МОДАЛКИ И ОБЩИЙ РЕНДЕР
+    function openProfileModal() {
+      document.getElementById('profileTickets').textContent = `${state.tickets.toLocaleString('ru-RU')} билетов`;
+      document.getElementById('profileTotalAds').textContent = `${state.totalAds}`;
+      document.getElementById('profileGifts').textContent = state.giftsClaimed;
+      document.getElementById('profileRank').textContent = '#1';
+
+      const lb = document.getElementById('leaderboardList');
+      lb.innerHTML = `
+        <div class="stat-row" style="border:none;background:var(--surface-2);padding:9px 12px;border-radius:10px;">
+          <span><strong>#1</strong> ${tgUser.first_name || 'Ты'} (Вы)</span>
+          <strong style="color:var(--gold);">${state.tickets.toLocaleString('ru-RU')}</strong>
+        </div>
       `;
-      card.addEventListener('click', () => {
-        if (st.stars < item.price) {
-          return toast(`Не хватает ⭐ (нужно ${item.price} ⭐). Обменяй билеты вверху!`);
-        }
-        st.stars -= item.price;
-        if (tg && typeof tg.sendData === 'function') {
-          try {
-            tg.sendData(JSON.stringify({ type: 'gift_order', gift: item.name, stars: item.price, admin_id: 8426837997 }));
-          } catch (e) {}
-        }
-        toast(`🎁 Заявка на «${item.name}» (${item.price} ⭐) отправлена!`);
-        save();
-      });
-      grid.appendChild(card);
-    });
-  }
-
-  function render() {
-    // В верхней строке отображается строго одна выбранная валюта
-    const topIcon = document.getElementById('topCurrIcon');
-    const topVal = document.getElementById('topCurrVal');
-    if (st.displayCurr === 'stars') {
-      topIcon.textContent = '⭐';
-      topIcon.style.background = '#eab308';
-      topVal.textContent = st.stars;
-    } else {
-      topIcon.textContent = '🎟';
-      topIcon.style.background = '#f59e0b';
-      topVal.textContent = st.tickets;
+      document.getElementById('profileModal').classList.add('open');
     }
 
-    document.getElementById('listTickets').textContent = st.tickets;
-    document.getElementById('listStars').textContent = st.stars;
-    document.querySelectorAll('.curr-row').forEach(r => {
-      r.classList.toggle('selected', r.getAttribute('data-c') === st.displayCurr);
-    });
+    function openExchangeModal() {
+      document.getElementById('modalTickets').textContent = `${state.tickets.toLocaleString('ru-RU')} билетов`;
+      document.getElementById('modalStars').textContent = `${(state.tickets / RATE_TICKETS_PER_STAR).toFixed(2)} ⭐`;
+      document.getElementById('exchangeModal').classList.add('open');
+    }
 
-    document.getElementById('adCnt').textContent = `${st.adsToday} / 20`;
-    document.getElementById('ownerFee').textContent = `${st.ownerFee} 🎟️`;
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
 
-    renderCal();
-    renderTasks();
-    renderUserAds();
-    renderShop();
-  }
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+    }
 
-  render();
-})();
-</script>
+    function renderAll() {
+      document.getElementById('ticketBalance').textContent = state.tickets.toLocaleString('ru-RU');
+      document.getElementById('dailyAdCounter').textContent = `${state.dailyAds} / ${MAX_DAILY_ADS}`;
+
+      const goalTarget = 3750;
+      const pct = Math.min(100, Math.round((state.tickets / goalTarget) * 100));
+      document.getElementById('goalText').textContent = `${state.tickets.toLocaleString('ru-RU')} / 3 750`;
+      document.getElementById('goalBarFill').style.width = `${pct}%`;
+      document.getElementById('goalPercentText').textContent = pct >= 100
+        ? 'Цель достигнута! Забирай Мишку на витрине'
+        : `Выполнено ${pct}% — смотри рекламу или выполняй подписки`;
+
+      const freeBtn = document.getElementById('freeCaseBtn');
+      if (state.lastFreeCaseDate === todayDateStr) {
+        freeBtn.disabled = true;
+        freeBtn.textContent = 'Кейс уже открыт сегодня';
+      } else if (state.dailyAds < 2) {
+        freeBtn.disabled = true;
+        freeBtn.textContent = `Посмотри ещё ${2 - state.dailyAds} рекламы`;
+      } else {
+        freeBtn.disabled = false;
+        freeBtn.textContent = 'Открыть бесплатный кейс';
+      }
+
+      renderCalendar();
+      renderSponsors();
+      renderMarket();
+    }
+
+    renderAvatars();
+    updateRealOnline();
+    renderTgGifts();
+    renderAll();
+  </script>
 </body>
 </html>

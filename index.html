@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>StarVault</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <div id="app">
@@ -46,10 +46,10 @@
         </div>
 
         <a id="sponsor-banner" class="banner-card" href="#" target="_blank">
-          <div class="banner-icon">🎁</div>
+          <div class="banner-icon">👑</div>
           <div class="banner-info">
             <b id="banner-title">Официальный канал StarVault</b>
-            <span id="banner-sub">Промокоды на ⭐ и билеты — заходи по кнопке</span>
+            <span id="banner-sub" data-i18n="bannerSub">Промокоды на ⭐ и билеты — заходи по кнопке</span>
           </div>
           <span class="arrow">›</span>
         </a>
@@ -96,29 +96,29 @@
         </div>
       </section>      <!-- 2. ЗАДАНИЯ -->
       <section id="view-tasks" class="view">
-        <div class="sec-head-big"><span class="sec-ico">📢</span><div><b data-i18n="opTitle">Задания спонсоров</b><small>7 каналов ОП</small></div></div>
+        <div class="sec-head-big"><span class="sec-ico">📢</span><div><b data-i18n="opTitle">Задания спонсоров</b><small data-i18n="opSub">7 каналов ОП</small></div></div>
         <div id="op-list" class="list-stack"></div>
 
-        <div class="sec-head-big"><span class="sec-ico">⚡</span><div><b data-i18n="dailyTitle">Задания дня</b><small>Сброс каждые 24ч</small></div></div>
+        <div class="sec-head-big"><span class="sec-ico">⚡</span><div><b data-i18n="dailyTitle">Задания дня</b><small data-i18n="dailySub">Сброс каждые 24ч</small></div></div>
         <div id="daily-list" class="list-stack"></div>
 
         <div class="sec-head-big">
           <span class="sec-ico">💎</span>
-          <div style="flex:1"><b data-i18n="offersTitle">Биржа и Офферы</b><small>Задания от игроков</small></div>
-          <button class="mini-act" onclick="openCreateOffer()">+ Разместить</button>
+          <div style="flex:1"><b data-i18n="offersTitle">Биржа и Офферы</b><small data-i18n="offersSub">Задания от игроков</small></div>
+          <button class="mini-act" onclick="openCreateOffer()" data-i18n="addOffer">+ Разместить</button>
         </div>
         <div id="offer-list" class="list-stack"></div>
 
-        <div class="sec-head-big"><span class="sec-ico">👥</span><div><b data-i18n="refTitle">Реферальная система</b><small>10% навсегда</small></div></div>
+        <div class="sec-head-big"><span class="sec-ico">👥</span><div><b data-i18n="refTitle">Реферальная система</b><small data-i18n="refSub">10% навсегда</small></div></div>
         <div class="ref-card" onclick="openFriendsFull()">
           <div class="ref-stats">
-            <div><span>Друзей</span><b id="ref-cnt">0</b></div>
-            <div><span>Копилка 10%</span><b id="ref-bank">0 🎟️</b></div>
-            <button class="btn-sm" onclick="event.stopPropagation();claimRefBank()">Забрать</button>
+            <div><span data-i18n="friendsWord">Друзей</span><b id="ref-cnt">0</b></div>
+            <div><span data-i18n="bank10">Копилка 10%</span><b id="ref-bank">0 🎟️</b></div>
+            <button class="btn-sm" onclick="event.stopPropagation();claimRefBank()" data-i18n="claim">Забрать</button>
           </div>
           <div class="ref-btns">
-            <button class="btn-primary" onclick="event.stopPropagation();inviteFriend()">Пригласить</button>
-            <button class="btn-ghost" onclick="event.stopPropagation();openFriendsFull()">Подробнее ›</button>
+            <button class="btn-primary" onclick="event.stopPropagation();inviteFriend()" data-i18n="invite">Пригласить</button>
+            <button class="btn-ghost" onclick="event.stopPropagation();openFriendsFull()" data-i18n="more">Подробнее ›</button>
           </div>
         </div>
       </section>
@@ -199,7 +199,7 @@
           </div>
 
           <div class="task-row" style="margin-bottom:8px;gap:6px">
-            <input id="prof-promo-in" type="text" placeholder="Введи промокод (🎟️ / ⭐)..." />
+            <input id="prof-promo-in" type="text" data-i18n-ph="promoPh" placeholder="Введи промокод (🎟️ / ⭐)..." />
             <button class="btn-primary" onclick="activateProfPromo()">OK</button>
           </div>
 
@@ -257,7 +257,7 @@
 
     <div id="game-fullscreen" class="fullscreen hidden">
       <div class="fs-top">
-        <button class="back-btn" onclick="closeGame()">← Назад</button>
+        <button class="back-btn" onclick="closeGame()" data-i18n="back">← Назад</button>
         <div class="logo-btn" onclick="switchTab('home', true)">StarVault</div>
         <div class="fs-bal" id="game-bal">0 🎟️</div>
       </div>
@@ -270,7 +270,7 @@
 
     <div id="toast" class="toast"></div>
   </div>
-  <script src="data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="data.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

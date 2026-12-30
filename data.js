@@ -62,20 +62,22 @@ const DEFAULT_CFG = {
 };
 
 const GIFTS_CATALOG = [
-  { id: 'bear', name: 'Плюшевый мишка', stars: 15, svg: SVG_3D.bear, cat: 'base' },
-  { id: 'heart', name: 'Сердце с бантом', stars: 15, svg: SVG_3D.heart, cat: 'base' },
-  { id: 'rose', name: 'Алая роза', stars: 25, svg: SVG_3D.rose, cat: 'base' },
-  { id: 'cake', name: 'Праздничный торт', stars: 50, svg: SVG_3D.cake, cat: 'base' },
-  { id: 'bouquet', name: 'Букет цветов', stars: 50, svg: SVG_3D.bouquet, cat: 'base' },
-  { id: 'trophy', name: 'Золотой кубок', stars: 100, svg: SVG_3D.trophy, cat: 'base' },
-  { id: 'ring', name: 'Кольцо с алмазом', stars: 100, svg: SVG_3D.ring, cat: 'base' },
-  { id: 'gem', name: 'Бриллиант', stars: 100, svg: SVG_3D.gem, cat: 'base' },
-  { id: 'nft1', name: 'Chill Flame NFT', stars: 320, svg: SVG_3D.nftFlame, cat: 'nft' },
-  { id: 'nft2', name: 'Plush Pepe NFT', stars: 950, svg: SVG_3D.nftPepe, cat: 'nft' },
-  { id: 'nft3', name: 'Durov Cap NFT', stars: 780, svg: SVG_3D.nftCap, cat: 'nft' },
-  { id: 'prem3', name: 'Premium 3 мес.', stars: 750, svg: SVG_3D.prem3, cat: 'premium' },
-  { id: 'prem6', name: 'Premium 6 мес.', stars: 1200, svg: SVG_3D.prem6, cat: 'premium' },
-  { id: 'prem12', name: 'Premium 12 мес.', stars: 2100, svg: SVG_3D.prem12, cat: 'premium' }
+const GIFTS_CATALOG = [
+  { id: 'bear', name: 'Плюшевый мишка', stars: 15, img: 'https://zobj.net', cat: 'base' },
+  { id: 'heart', name: 'Сердце с бантом', stars: 15, img: 'https://zobj.net', cat: 'base' },
+  { id: 'rose', name: 'Алая роза', stars: 25, img: 'https://zobj.net', cat: 'base' },
+  { id: 'cake', name: 'Праздничный торт', stars: 50, img: 'https://zobj.net', cat: 'base' },
+  { id: 'bouquet', name: 'Букет цветов', stars: 50, img: 'https://zobj.net', cat: 'base' },
+  { id: 'champ', name: 'Шампанское', stars: 50, img: 'https://zobj.net', cat: 'base' },
+  { id: 'trophy', name: 'Золотой кубок', stars: 100, img: 'https://zobj.net', cat: 'base' },
+  { id: 'ring', name: 'Кольцо с алмазом', stars: 100, img: 'https://zobj.net', cat: 'base' },
+  { id: 'gem', name: 'Бриллиант', stars: 100, img: 'https://zobj.net', cat: 'base' },
+  { id: 'nft1', name: 'Chill Flame NFT', stars: 320, img: 'https://zobj.net', cat: 'nft' },
+  { id: 'nft2', name: 'Plush Pepe NFT', stars: 950, img: 'https://zobj.net', cat: 'nft' },
+  { id: 'nft3', name: 'Durov Cap NFT', stars: 780, img: 'https://zobj.net', cat: 'nft' },
+  { id: 'prem3', name: 'Premium 3 мес.', stars: 750, img: 'https://zobj.net', cat: 'premium' },
+  { id: 'prem6', name: 'Premium 6 мес.', stars: 1200, img: 'https://zobj.net', cat: 'premium' },
+  { id: 'prem12', name: 'Premium 12 мес.', stars: 2100, img: 'https://zobj.net', cat: 'premium' }
 ];
 
 const DAILY_QUESTS = [

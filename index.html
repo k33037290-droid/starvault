@@ -268,9 +268,16 @@
       <div class="sheet" id="modal-content" onclick="event.stopPropagation()"></div>
     </div>
 
-    <div id="toast" class="toast"></div>
-  </div>
-  <script src="data.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>
+  window.onerror = function(msg, url, line) {
+    alert(url.split('/').pop() + ' (строка ' + line + '): ' + msg);
+  };
+</script>
+<script src="data.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
+

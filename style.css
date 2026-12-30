@@ -234,3 +234,9 @@ input, select { background: #0a0e18; border: 1px solid var(--border); border-rad
 .gold-btn { width: 100%; background: linear-gradient(180deg, #4ade80, #16a34a); color: #041b0e; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 900; cursor: pointer; }
 .toast { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid var(--blue); color: #fff; padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 100; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .toast.show { opacity: 1; }
+.wheel-wrap { flex-shrink: 0 !important; width: 250px !important; height: 250px !important; }
+.wheel-disc { width: 242px !important; height: 242px !important; flex-shrink: 0; }
+.dbl-res-banner { text-align: center; padding: 8px 12px; border-radius: 12px; font-size: 14px; font-weight: 900; background: rgba(255,255,255,0.08); border: 1px solid var(--border); }
+.dbl-res-banner.win { background: rgba(31, 209, 121, 0.22); border-color: var(--green); color: #4ade80; }
+.dbl-res-banner.lose { background: rgba(255, 71, 87, 0.22); border-color: var(--red); color: #f87171; }
+.gift-3d-pic { width: 64px; height: 64px; object-fit: contain; margin: 2px auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.65)); }

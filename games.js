@@ -1,4 +1,4 @@
-let gTimer = null, crashHist = [1.84, 1.03, 4.12, 1.45, 2.30];
+let  crashHist = [1.84, 1.03, 4.12, 1.45, 2.30];
 
 function openFullGame(t) {
   const ov = document.getElementById('fullscreen-game-overlay');
@@ -97,8 +97,7 @@ function playCrash() {
     }
   }, 110);
 }
-
-let mOn = false, mB = 0, mM = 1;
+ mOn = false, mB = 0, mM = 1;
 function playMines() {
   const btn = document.getElementById('m-btn');
   if (mOn) {

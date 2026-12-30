@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>StarVault</title>
-  <script src="https://telegram.org"></script>
-  <link rel="stylesheet" href="style.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div id="app">
@@ -94,9 +94,7 @@
             <div class="d-pill blue" data-i18n="openGifts">Открыть подарки</div>
           </div>
         </div>
-      </section>
-
-      <!-- 2. ЗАДАНИЯ -->
+      </section>      <!-- 2. ЗАДАНИЯ -->
       <section id="view-tasks" class="view">
         <div class="sec-head-big"><span class="sec-ico">📢</span><div><b data-i18n="opTitle">Задания спонсоров</b><small>7 каналов ОП</small></div></div>
         <div id="op-list" class="list-stack"></div>
@@ -123,7 +121,9 @@
             <button class="btn-ghost" onclick="event.stopPropagation();openFriendsFull()">Подробнее ›</button>
           </div>
         </div>
-      </section>      <!-- 3. ИГРЫ -->
+      </section>
+
+      <!-- 3. ИГРЫ -->
       <section id="view-games" class="view">
         <div class="games-grid">
           <div class="game-tile g-rocket" onclick="openGame('crash')">
@@ -183,13 +183,11 @@
               </div>
             </div>
             <label class="ava-edit">📷<input type="file" accept="image/*" onchange="changeAvatar(event)" hidden /></label>
-
-            <!-- ВЫПАДАЮЩИЙ СПИСОК ЯЗЫКОВ В СТОЛБИК -->
             <div id="lang-dropdown" class="lang-drop hidden"></div>
           </div>
 
           <div class="task-row big-row" onclick="openFriendsFull()" style="margin-bottom:8px;cursor:pointer">
-            <div class="row-ico c-blue">👥</div>
+            <div class="row-ico">👥</div>
             <div class="task-info">
               <b data-i18n="invitedFriends">Приглашено друзей</b>
               <span data-i18n="friendsSub">Нажми, чтобы открыть ссылку и список</span>
@@ -266,13 +264,13 @@
       <div id="game-body" class="fs-body"></div>
     </div>
 
-    <div id="modal-backdrop" class="backdrop centered hidden" onclick="closeModal(event)">
-      <div class="sheet center-modal" id="modal-content" onclick="event.stopPropagation()"></div>
+    <div id="modal-backdrop" class="backdrop hidden" onclick="closeModal(event)">
+      <div class="sheet" id="modal-content" onclick="event.stopPropagation()"></div>
     </div>
 
     <div id="toast" class="toast"></div>
   </div>
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

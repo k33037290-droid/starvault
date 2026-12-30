@@ -39,7 +39,9 @@ body { background: radial-gradient(circle at 50% 0%, #162442 0%, var(--bg) 65%);
 .live-item { position: relative; min-width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(180deg, #1b253b, #111726); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 22px; }
 .live-item small { position: absolute; bottom: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 8px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 @keyframes popLive { from { opacity: 0; transform: scale(0.5) translateX(-18px); } to { opacity: 1; transform: scale(1) translateX(0); } }
-.live-item.new { animation: popLive .35s ease; }/* ГЛАВНАЯ EASY GIFT */
+.live-item.new { animation: popLive .35s ease; }
+
+/* ГЛАВНАЯ EASY GIFT */
 .views { padding: 9px 10px; }
 .view { display: none; animation: fadeIn .18s ease; }
 .view.active { display: block; }
@@ -78,7 +80,6 @@ body { background: radial-gradient(circle at 50% 0%, #162442 0%, var(--bg) 65%);
 .d-sub { font-size: 10px; color: var(--muted); margin: 2px 0 6px; }
 .d-pill { display: inline-block; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16); border-radius: 99px; padding: 5px 12px; font-size: 11px; font-weight: 800; color: var(--gold); margin-top: 6px; }
 .d-pill.blue { background: linear-gradient(180deg, #4da3ff, #1d6ce0); color: #fff; border: none; }
-
 /* УВЕСИСТЫЕ ЗАГОЛОВКИ И КРУПНЫЕ ЗАДАНИЯ */
 input, select { background: #0a0e18; border: 1px solid var(--border); border-radius: 11px; padding: 10px 11px; color: #fff; font-size: 13px; outline: none; width: 100%; }
 .btn-primary { background: linear-gradient(180deg, #4da3ff, #1d6ce0); border: none; border-radius: 11px; color: #fff; font-weight: 800; padding: 10px 14px; font-size: 13px; cursor: pointer; }
@@ -106,7 +107,8 @@ input, select { background: #0a0e18; border: 1px solid var(--border); border-rad
 .ref-stats b { font-size: 15px; }
 .ref-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .btn-ghost { background: var(--card2); border: 1px solid var(--border); color: #fff; border-radius: 11px; padding: 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
-/* ИГРЫ: КРАШ (КАРДИОГРАММА), МИНЫ, DOUBLE И PVP */
+
+/* ИГРЫ: КРАШ, DOUBLE 0-14, PVP И МИНЫ */
 .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .game-tile { position: relative; height: 155px; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; border: 1px solid rgba(255,255,255,0.12); cursor: pointer; overflow: hidden; }
 .g-rocket { background: radial-gradient(circle at 50% 25%, #059669, #091512 85%); }
@@ -128,14 +130,12 @@ input, select { background: #0a0e18; border: 1px solid var(--border); border-rad
 .hist-chip { padding: 4px 8px; border-radius: 7px; font-size: 11px; font-weight: 800; background: rgba(239, 68, 68, 0.2); color: #fca5a5; white-space: nowrap; }
 .hist-chip.high { background: rgba(31, 209, 121, 0.22); color: #6ee7b7; }
 
-/* КРАШ КАРДИОГРАММА */
 .ecg-box { position: relative; height: 185px; border-radius: 18px; border: 1px solid rgba(31, 209, 121, 0.28); background-color: #07110d; background-image: linear-gradient(rgba(31,209,121,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(31,209,121,0.08) 1px, transparent 1px); background-size: 20px 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .ecg-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ecg-mult { position: relative; z-index: 3; font-size: 42px; font-weight: 900; color: #4ade80; text-shadow: 0 0 18px rgba(74, 222, 128, 0.55); }
 .ecg-mult.boom { color: #f87171; text-shadow: 0 0 18px rgba(248, 113, 113, 0.6); }
 .ecg-won-tag { position: absolute; top: 10px; right: 10px; z-index: 4; background: rgba(31, 209, 121, 0.25); border: 1px solid var(--green); color: #a7f3d0; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 8px; }
 
-/* КРУПНЫЙ DOUBLE (0-14) И PVP CANVAS */
 .wheel-wrap { position: relative; width: 265px; height: 265px; margin: 4px auto; display: flex; align-items: center; justify-content: center; padding: 4px; }
 .wheel-ptr { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); font-size: 22px; color: #fbbf24; z-index: 6; filter: drop-shadow(0 2px 6px #000); }
 .wheel-disc { width: 100%; height: 100%; border-radius: 50%; border: 4px solid rgba(255,255,255,0.18); transition: transform 3.3s cubic-bezier(0.14, 0.85, 0.18, 1); position: relative; }
@@ -152,7 +152,6 @@ input, select { background: #0a0e18; border: 1px solid var(--border); border-rad
 .pvp-stage { position: relative; width: 274px; height: 274px; margin: 2px auto; display: flex; align-items: center; justify-content: center; }
 .pvp-stage canvas { width: 268px; height: 268px; display: block; }
 
-/* МИНЫ И РУЛЕТКА STANDOFF 2 */
 .mines-top { display: flex; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; font-size: 20px; font-weight: 900; }
 .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .mine-cell { aspect-ratio: 1; border-radius: 11px; background: linear-gradient(180deg, #132a24, #0d1d19); border: 1px solid rgba(31, 209, 121, 0.25); font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; }

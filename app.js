@@ -649,7 +649,8 @@ function renderLeaderboard(period, btn) {
 }
 
 function openSupport() {
-  const url = `https://t.me{cfg.supportUser.replace('@', '')}`;
+  const user = cfg.supportUser.replace('@', '').trim();
+  const url = 'https://t.me' + '/' + user;
   tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
 }
 

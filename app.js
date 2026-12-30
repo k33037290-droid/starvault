@@ -30,9 +30,8 @@ function checkDailyReset() {
 
 function toast(msg) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2300);
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
 }
 
 function addLog(title, delta) {
@@ -41,8 +40,7 @@ function addLog(title, delta) {
 }
 
 function switchTab(tab, scrollTop = false) {
-  closeGame();
-  closeModal();
+  closeGame(); closeModal();
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
   document.getElementById('view-' + tab)?.classList.add('active');
@@ -77,15 +75,11 @@ function renderHeader() {
 }
 
 function watchAd() {
-  if (state.adsToday >= 15) return toast('Дневной лимит 15 реклам исчерпан!');
-  state.adsToday++;
-  state.tickets += 10;
-  addLog('Просмотр видеорекламы', '+10 🎟️');
-  saveAll();
-  toast('Начислено +10 🎟️!');
+  if (state.adsToday >= 15) return toast('Лимит 15 реклам на сегодня исчерпан!');
+  state.adsToday++; state.tickets += 10;
+  addLog('Видеореклама', '+10 🎟️'); saveAll(); toast('+10 🎟️ начислено!');
 }
 
-/* ПОЛНОЭКРАННЫЕ: КЕЙС 24Ч, КАЛЕНДАРЬ И ПРОМО */
 function openDailyCaseFull() {
   document.getElementById('game-fullscreen').classList.remove('hidden');
   document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
@@ -93,15 +87,11 @@ function openDailyCaseFull() {
     const v = i % 7 === 0 ? 65 : i % 3 === 0 ? 30 : 15;
     return `<div class="case-slot"><b>${v === 65 ? '🎁' : '🎟️'}</b><small style="color:var(--gold)">+${v} 🎟️</small></div>`;
   }).join('');
-
   document.getElementById('game-body').innerHTML = `
     <div class="sec-title">🎁 Ежедневный кейс (24ч)</div>
     <div class="case-roulette"><div class="case-line"></div><div class="case-strip" id="case-strip">${slots}</div></div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:12px">
-      <input type="checkbox" id="demo-case-chk" style="width:18px;height:18px" /> Демо режим (бесплатный тест)
-    </label>
-    <button class="gold-btn" id="case-spin-btn" onclick="spinDailyCase()">Крутить кейс (${Math.min(state.adsToday,3)}/3 рекл.)</button>
-  `;
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px"><input type="checkbox" id="demo-case-chk" style="width:18px;height:18px" /> Демо режим</label>
+    <button class="gold-btn" id="case-spin-btn" onclick="spinDailyCase()">Крутить (${Math.min(state.adsToday,3)}/3 рекл.)</button>`;
 }
 
 function spinDailyCase() {
@@ -112,19 +102,12 @@ function spinDailyCase() {
   }
   const r = Math.random();
   const win = r < 0.65 ? 15 : r < 0.90 ? 30 : r < 0.99 ? 65 : 150;
-  const strip = document.getElementById('case-strip');
-  strip.style.transform = `translateX(-${1450 + Math.floor(Math.random() * 120)}px)`;
+  document.getElementById('case-strip').style.transform = `translateX(-${1450 + Math.floor(Math.random() * 120)}px)`;
   document.getElementById('case-spin-btn').disabled = true;
-
   setTimeout(() => {
-    if (!isDemo) {
-      state.caseOpened = true;
-      state.tickets += win;
-      addLog('Ежедневный кейс', `+${win} 🎟️`);
-      saveAll();
-      document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
-    }
-    toast(`${isDemo ? 'Демо-выигрыш' : 'Твоя награда'}: +${win} 🎟️!`);
+    if (!isDemo) { state.caseOpened = true; state.tickets += win; addLog('Ежедневный кейс', `+${win} 🎟️`); saveAll(); }
+    document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
+    toast(`${isDemo ? 'Демо' : 'Награда'}: +${win} 🎟️!`);
     document.getElementById('case-spin-btn').disabled = false;
   }, 3500);
 }
@@ -145,54 +128,38 @@ function openCalendarFull() {
     const past = d < today || (d === today && state.calClaimed);
     const cur = d === today && !state.calClaimed;
     const st = past ? 'border-color:var(--green);background:rgba(31,209,121,0.18)' : cur ? 'border-color:var(--gold);background:rgba(255,184,0,0.22)' : 'opacity:0.55';
-    grid += `<div class="gift-card" style="min-height:64px;padding:6px;text-align:center;${st}"><small class="muted">${d}</small><b style="color:var(--gold);font-size:12px">${past ? '✓' : '+' + rVal}</b></div>`;
+    grid += `<div class="gift-card" style="min-height:62px;padding:5px;text-align:center;${st}"><small class="muted">${d}</small><b style="color:var(--gold);font-size:11px">${past ? '✓' : '+' + rVal}</b></div>`;
   }
-
   document.getElementById('game-body').innerHTML = `
-    <div class="sec-title">📅 Календарь • ${mName} ${now.getFullYear()}</div>
-    <p class="muted">Сброс 1-го числа. Для награды нужно 2 рекламы за день (${Math.min(state.adsToday,2)}/2).</p>
+    <div class="sec-title">📅 ${mName} ${now.getFullYear()}</div>
+    <p class="muted">Сброс 1-го числа. Для награды нужно 2 рекламы (${Math.min(state.adsToday,2)}/2).</p>
     <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px">${grid}</div>
-    <button class="gold-btn" onclick="claimCalendar(${reward})">${state.calClaimed ? 'Сегодня получено' : `Забрать за ${today} ${mName.toLowerCase()} (+${reward} 🎟️)`}</button>
-  `;
+    <button class="gold-btn" onclick="claimCalendar(${reward})">${state.calClaimed ? 'Получено сегодня' : `Забрать за ${today} число (+${reward} 🎟️)`}</button>`;
 }
 
 function claimCalendar(reward) {
-  if (state.calClaimed) return toast('Уже получено сегодня!');
-  if (state.adsToday < 2) return toast('Посмотри минимум 2 рекламы!');
-  state.calClaimed = true;
-  state.calDay = state.calDay >= 30 ? 1 : state.calDay + 1;
-  state.tickets += reward;
-  addLog('Календарь наград', `+${reward} 🎟️`);
-  saveAll();
-  openCalendarFull();
-  toast(`Получено +${reward} 🎟️!`);
+  if (state.calClaimed || state.adsToday < 2) return toast('Нужно 2 рекламы за сегодня!');
+  state.calClaimed = true; state.calDay = state.calDay >= 30 ? 1 : state.calDay + 1;
+  state.tickets += reward; addLog('Календарь', `+${reward} 🎟️`); saveAll(); openCalendarFull();
 }
 
 function openPromoFull() {
   document.getElementById('game-fullscreen').classList.remove('hidden');
   document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
   document.getElementById('game-body').innerHTML = `
-    <div class="sec-title">🔑 Promo Case (Билеты 🎟️ и Звёзды ⭐)</div>
-    <div class="bet-panel">
-      <p class="muted">Вводи коды из нашего официального канала и от стримеров:</p>
-      <input id="promo-input" type="text" placeholder="Введи промокод..." />
-      <button class="gold-btn" onclick="activatePromo()">Активировать код</button>
-    </div>
-  `;
+    <div class="sec-title">🔑 Promo Case (🎟️ и ⭐)</div>
+    <div class="bet-panel"><input id="promo-input" type="text" placeholder="Введи промокод..." /><button class="gold-btn" onclick="activatePromo()">Активировать</button></div>`;
 }
 
 function activatePromo() {
   const code = document.getElementById('promo-input').value.trim().toUpperCase();
-  if (!code) return toast('Введи промокод!');
-  if (state.usedPromos[code]) return toast('Ты уже использовал этот код!');
   const p = cfg.promos.find(x => x.code === code && x.usesLeft > 0);
-  if (!p) return toast('Код не найден или закончился!');
-  if (state.adsToday < (p.minAds || 1)) return toast(`Сначала посмотри ${p.minAds} рекл.!`);
+  if (!code || state.usedPromos[code] || !p) return toast('Код недействителен или уже использован!');
+  if (state.adsToday < (p.minAds || 1)) return toast(`Посмотри ${p.minAds} рекл. для активации!`);
   state.usedPromos[code] = true; p.usesLeft--;
-  if (p.type === 'stars') { state.stars += p.amount; addLog(`Промокод ${code}`, `+${p.amount} ⭐`); toast(`+${p.amount} ⭐!`); }
-  else { state.tickets += p.amount; addLog(`Промокод ${code}`, `+${p.amount} 🎟️`); toast(`+${p.amount} 🎟️!`); }
-  saveAll();
-  document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
+  if (p.type === 'stars') { state.stars += p.amount; addLog(`Промо ${code}`, `+${p.amount} ⭐`); toast(`+${p.amount} ⭐!`); }
+  else { state.tickets += p.amount; addLog(`Промо ${code}`, `+${p.amount} 🎟️`); toast(`+${p.amount} 🎟️!`); }
+  saveAll(); document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
 }
 /* === ЗАДАНИЯ, БИРЖА И РЕФЕРАЛЫ === */
 function renderTasks() {
@@ -232,9 +199,7 @@ function renderTasks() {
 function openOp(id) {
   const ch = cfg.channels.find(x => x.id === id);
   if (!ch) return;
-  state.openedOps[id] = true;
-  saveAll();
-  renderTasks();
+  state.openedOps[id] = true; saveAll(); renderTasks();
   tg?.openTelegramLink ? tg.openTelegramLink(ch.url) : window.open(ch.url, '_blank');
 }
 
@@ -245,62 +210,42 @@ async function verifyOp(id) {
     try {
       const r = await fetch(`https://telegram.org{cfg.botToken}/getChatMember?chat_id=${encodeURIComponent(ch.chatId)}&user_id=${tgUser.id}`);
       const d = await r.json();
-      const st = d?.result?.status;
-      if (!['member', 'administrator', 'creator'].includes(st)) return toast('Сначала подпишись на канал!');
+      if (!['member', 'administrator', 'creator'].includes(d?.result?.status)) return toast('Сначала подпишись на канал!');
     } catch (e) {}
   }
-  state.doneOps[id] = true;
-  state.tickets += ch.reward;
-  addLog(`Подписка: ${ch.title}`, `+${ch.reward} 🎟️`);
-  saveAll();
-  renderTasks();
-  toast(`+${ch.reward} 🎟️! Совет: убери канал в Архив, отписка = штраф -50 🎟️`);
+  state.doneOps[id] = true; state.tickets += ch.reward;
+  addLog(`Подписка: ${ch.title}`, `+${ch.reward} 🎟️`); saveAll(); renderTasks();
+  toast(`+${ch.reward} 🎟️! Убери канал в Архив (отписка = -50 🎟️)`);
 }
 
 function claimDailyQuest(id) {
   const q = DAILY_QUESTS.find(x => x.id === id);
   const cur = typeof state[q.key] === 'boolean' ? (state[q.key] ? 1 : 0) : (state[q.key] || 0);
   if (state.doneDailies[id] || cur < q.target) return toast('Условие ещё не выполнено!');
-  state.doneDailies[id] = true;
-  state.tickets += q.reward;
-  addLog(`Дейлик: ${q.title}`, `+${q.reward} 🎟️`);
-  saveAll();
-  renderTasks();
-  toast(`Награда +${q.reward} 🎟️ получена!`);
+  state.doneDailies[id] = true; state.tickets += q.reward;
+  addLog(`Дейлик: ${q.title}`, `+${q.reward} 🎟️`); saveAll(); renderTasks();
 }
 
 function doOffer(id) {
   const of = cfg.offers.find(x => x.id === id);
   if (!of || state.doneOffers[id] || of.left <= 0) return;
   tg?.openTelegramLink ? tg.openTelegramLink(of.url) : window.open(of.url, '_blank');
-  state.doneOffers[id] = true;
-  of.left--;
-  state.tickets += of.reward;
-  addLog(`Оффер: ${of.title}`, `+${of.reward} 🎟️`);
-  saveAll();
-  renderTasks();
-  toast(`Выполнено! +${of.reward} 🎟️`);
+  state.doneOffers[id] = true; of.left--; state.tickets += of.reward;
+  addLog(`Оффер: ${of.title}`, `+${of.reward} 🎟️`); saveAll(); renderTasks();
 }
 
 function openCreateOffer() {
   document.getElementById('modal-content').innerHTML = `
-    <div class="sheet-head"><b>📢 Разместить задание на бирже</b><button class="close-x" onclick="closeModal()">✕</button></div>
-    <p class="muted" style="margin-bottom:8px">${isAdmin ? 'Режим владельца: размещение БЕСПЛАТНО (0 ⭐)' : 'Оплата за размещение идёт в Stars ⭐, исполнители получают билеты 🎟️'}</p>
+    <div class="sheet-head"><b>📢 Разместить задание</b><button class="close-x" onclick="closeModal()">✕</button></div>
+    <p class="muted" style="margin-bottom:8px">${isAdmin ? 'Режим владельца: БЕСПЛАТНО (0 ⭐)' : '100% оплаты в Stars ⭐ идёт владельцу бота'}</p>
     <div style="display:flex;flex-direction:column;gap:8px">
-      <input id="of-title" placeholder="Название (например: Подпишись на канал)" />
+      <input id="of-title" placeholder="Название задания" />
       <input id="of-url" placeholder="Ссылка https://t.me..." />
-      <input id="of-cnt" type="number" value="100" min="20" oninput="calcOfferCost()" placeholder="Количество выполнений" />
-      <div class="warn-box" id="of-cost-box">К оплате: <b>${isAdmin ? '0 ⭐ (Админ)' : '10 ⭐'}</b></div>
-      <button class="gold-btn" onclick="submitOffer()">Опубликовать задание</button>
-    </div>
-  `;
+      <input id="of-cnt" type="number" value="100" min="20" oninput="document.getElementById('of-cost-box').innerHTML='К оплате: <b>'+(isAdmin?0:Math.ceil((Number(this.value)||20)/10))+' ⭐</b>'" />
+      <div class="warn-box" id="of-cost-box">К оплате: <b>${isAdmin ? '0 ⭐' : '10 ⭐'}</b></div>
+      <button class="gold-btn" onclick="submitOffer()">Опубликовать</button>
+    </div>`;
   document.getElementById('modal-backdrop').classList.remove('hidden');
-}
-
-function calcOfferCost() {
-  const cnt = Math.max(20, Number(document.getElementById('of-cnt').value) || 20);
-  const starsCost = isAdmin ? 0 : Math.ceil(cnt / 10);
-  document.getElementById('of-cost-box').innerHTML = `К оплате: <b>${starsCost} ⭐</b> (Исполнителям по +15 🎟️)`;
 }
 
 function submitOffer() {
@@ -310,54 +255,31 @@ function submitOffer() {
   const cost = isAdmin ? 0 : Math.ceil(cnt / 10);
   if (!title || !url) return toast('Заполни название и ссылку!');
   if (state.stars < cost) return toast(`Не хватает ⭐ (нужно ${cost} ⭐)!`);
-
   state.stars -= cost;
   cfg.offers.unshift({ id: 'of' + Date.now(), title, url, reward: 15, left: cnt });
   if (cost > 0) {
-    addLog(`Оплата рекламы на бирже (${cnt} шт.)`, `-${cost} ⭐`);
-    sendAdminNotify(`📢 Новый заказ рекламы!\nОт: ${tgUser.first_name} (${tgUser.id})\nОплачено: ${cost} ⭐ (100% тебе)\nСсылка: ${url}`);
+    addLog(`Реклама на бирже (${cnt} шт.)`, `-${cost} ⭐`);
+    sendAdminNotify(`📢 Заказ рекламы: ${cost} ⭐ от ${tgUser.id}\n${url}`);
   }
-  saveAll();
-  renderTasks();
-  closeModal();
-  toast('Задание опубликовано на бирже!');
+  saveAll(); renderTasks(); closeModal(); toast('Задание добавлено!');
 }
 
 function inviteFriend() {
-  const link = `https://t.me{encodeURIComponent('https://t.me' + tgUser.id)}&text=${encodeURIComponent('Копи билеты и забирай подарки Telegram бесплатно в StarVault!')}`;
+  const link = `https://t.me{encodeURIComponent('https://t.me' + tgUser.id)}&text=${encodeURIComponent('Забирай подарки Telegram бесплатно в StarVault!')}`;
   tg?.openTelegramLink ? tg.openTelegramLink(link) : window.open(link, '_blank');
 }
-
-function copyRefLink() {
-  navigator.clipboard?.writeText(`https://t.me{tgUser.id}`);
-  toast('Реферальная ссылка скопирована!');
-}
-
-function claimRefBank() {
-  if (state.refBank <= 0) return toast('Копилка пока пуста');
-  state.tickets += state.refBank;
-  addLog('Сбор реферальной копилки', `+${state.refBank} 🎟️`);
-  state.refBank = 0;
-  saveAll();
-  renderTasks();
-}
+function copyRefLink() { navigator.clipboard?.writeText(`https://t.me{tgUser.id}`); toast('Ссылка скопирована!'); }
+function claimRefBank() { if (state.refBank <= 0) return toast('Копилка пуста'); state.tickets += state.refBank; state.refBank = 0; saveAll(); renderTasks(); }
 /* === ПОДАРКИ И КОШЕЛЁК === */
 function renderGifts(cat, btn) {
-  if (btn) {
-    document.querySelectorAll('#view-gifts .f-chip').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
+  if (btn) { document.querySelectorAll('#view-gifts .f-chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
   const list = cat === 'all' ? GIFTS_CATALOG : GIFTS_CATALOG.filter(g => g.cat === cat);
   document.getElementById('gifts-grid').innerHTML = list.map(g => `
     <div class="gift-card ${g.cat === 'nft' ? 'nft' : g.cat === 'premium' ? 'prem' : ''}" onclick="openGiftModal('${g.id}')">
       ${g.cat === 'nft' ? '<span class="nft-ribbon">маркет</span>' : ''}
       <div class="gift-art">${g.art}</div>
-      <div>
-        <div class="gift-name">${g.name}</div>
-        <div class="gift-price">⭐ ${g.stars}</div>
-      </div>
-    </div>
-  `).join('');
+      <div><div class="gift-name">${g.name}</div><div class="gift-price">⭐ ${g.stars}</div></div>
+    </div>`).join('');
 }
 
 function openGiftModal(id) {
@@ -365,28 +287,20 @@ function openGiftModal(id) {
   const usd = (g.stars * cfg.starUsd).toFixed(2);
   document.getElementById('modal-content').innerHTML = `
     <div class="sheet-head"><b>${g.name}</b><button class="close-x" onclick="closeModal()">✕</button></div>
-    <div style="text-align:center;padding:8px 0">
-      <div style="font-size:66px">${g.art}</div>
-      <h3 style="color:var(--gold);margin:6px 0">⭐ ${g.stars} ${g.cat !== 'base' ? `<small style="color:var(--muted)">(≈ $${usd})</small>` : ''}</h3>
-    </div>
-    <input id="gift-target" placeholder="@username получателя (или свой)" value="${tgUser.username ? '@' + tgUser.username : ''}" />
-    <button class="gold-btn" onclick="orderGift('${g.id}')">Вывести за ${g.stars} ⭐</button>
-  `;
+    <div style="text-align:center;padding:8px 0"><div style="font-size:64px">${g.art}</div><h3 style="color:var(--gold)">⭐ ${g.stars} ${g.cat !== 'base' ? `<small class="muted">(≈ $${usd})</small>` : ''}</h3></div>
+    <input id="gift-target" placeholder="@username получателя" value="${tgUser.username ? '@' + tgUser.username : ''}" />
+    <button class="gold-btn" onclick="orderGift('${g.id}')">Вывести за ${g.stars} ⭐</button>`;
   document.getElementById('modal-backdrop').classList.remove('hidden');
 }
 
 function orderGift(id) {
   const g = GIFTS_CATALOG.find(x => x.id === id);
   const target = document.getElementById('gift-target').value.trim();
-  if (!target) return toast('Укажи @username получателя!');
-  if (state.stars < g.stars) return toast(`Не хватает звёзд! Нужно ${g.stars} ⭐`);
-
-  state.stars -= g.stars;
-  addLog(`Вывод: ${g.name} (${target})`, `-${g.stars} ⭐`);
-  saveAll();
-  sendAdminNotify(`🎁 ЗАЯВКА НА ВЫВОД!\nПодарок: ${g.name} (${g.stars} ⭐)\nПолучатель: ${target}\nОт ID: ${tgUser.id}`);
-  closeModal();
-  toast('Заявка на вывод отправлена администратору!');
+  if (!target) return toast('Укажи @username!');
+  if (state.stars < g.stars) return toast(`Нужно ${g.stars} ⭐ (обменяй билеты в Кошельке)`);
+  state.stars -= g.stars; addLog(`Вывод: ${g.name} (${target})`, `-${g.stars} ⭐`); saveAll();
+  sendAdminNotify(`🎁 ВЫВОД: ${g.name} (${g.stars} ⭐) для ${target} от ID ${tgUser.id}`);
+  closeModal(); toast('Заявка отправлена!');
 }
 
 function openWallet(tab = 'exchange') {
@@ -397,62 +311,30 @@ function openWallet(tab = 'exchange') {
       <button class="f-chip ${tab === 'stars' ? 'active' : ''}" onclick="openWallet('stars')">Звёзды</button>
       <button class="f-chip ${tab === 'ton' ? 'active' : ''}" onclick="openWallet('ton')">TON +10%</button>
       <button class="f-chip ${tab === 'nft' ? 'active' : ''}" onclick="openWallet('nft')">Подарки</button>
-    </div>
-    <div id="wallet-body"></div>
-  `;
+    </div><div id="wallet-body"></div>`;
   const wb = document.getElementById('wallet-body');
   if (tab === 'exchange') {
-    wb.innerHTML = `
-      <p class="muted" style="margin-bottom:8px">Курс обмена: <b>${cfg.ticketPerStar} 🎟️ = 1 ⭐</b></p>
-      <input id="ex-tickets" type="number" value="300" step="300" min="300" oninput="updExPreview()" />
+    wb.innerHTML = `<p class="muted" style="margin-bottom:6px">Курс: <b>${cfg.ticketPerStar} 🎟️ = 1 ⭐</b></p>
+      <input id="ex-tickets" type="number" value="300" step="300" min="300" oninput="document.getElementById('ex-prev').innerHTML='Получите: <b>'+Math.floor((Number(this.value)||0)/cfg.ticketPerStar)+' ⭐</b>'" />
       <div class="filter-bar" style="margin-top:6px">
-        <button class="f-chip" onclick="setExVal(300)">300 (1⭐)</button>
-        <button class="f-chip" onclick="setExVal(1500)">1500 (5⭐)</button>
-        <button class="f-chip" onclick="setExVal(4500)">4500 (15⭐)</button>
-        <button class="f-chip" onclick="setExVal(Math.floor(state.tickets/300)*300)">Макс</button>
-      </div>
-      <div class="warn-box" id="ex-prev">Получите: <b>1 ⭐</b></div>
-      <button class="gold-btn" onclick="doExchange()">Обменять билеты на ⭐</button>
-    `;
+        <button class="f-chip" onclick="setExVal(300)">300</button><button class="f-chip" onclick="setExVal(1500)">1500</button>
+        <button class="f-chip" onclick="setExVal(4500)">4500</button><button class="f-chip" onclick="setExVal(Math.floor(state.tickets/300)*300)">Макс</button>
+      </div><div class="warn-box" id="ex-prev">Получите: <b>1 ⭐</b></div><button class="gold-btn" onclick="doExchange()">Обменять на ⭐</button>`;
   } else if (tab === 'stars') {
-    wb.innerHTML = `
-      <p class="muted" style="margin-bottom:8px">Сколько звёзд пополнить</p>
-      <input type="number" value="500" placeholder="Количество звёзд" />
-      <button class="gold-btn" onclick="toast('Платёжный шлюз Telegram Stars скоро будет подключён!')">Пополнить звёздами</button>
-    `;
+    wb.innerHTML = `<input type="number" value="500" /><button class="gold-btn" onclick="toast('Оплата Stars скоро будет подключена!')">Пополнить звёздами</button>`;
   } else if (tab === 'ton') {
-    wb.innerHTML = `
-      <p class="muted" style="margin-bottom:8px">TON • GRAM (+10% бонус к пополнению)</p>
-      <input type="number" value="0.5" step="0.1" oninput="document.getElementById('ton-res').innerHTML='Получите: <b>⭐ '+Math.floor((Number(this.value)||0)*cfg.tonRate*1.1)+'</b>'" />
-      <div class="warn-box" id="ton-res">Получите: <b>⭐ ${Math.floor(0.5 * cfg.tonRate * 1.1)}</b></div>
-      <button class="gold-btn" onclick="toast('Оплата через TON / GRAM скоро будет подключена!')">Пополнить в TON / GRAM</button>
-    `;
+    wb.innerHTML = `<p class="muted" style="margin-bottom:6px">TON • GRAM (+10% бонус)</p><input type="number" value="0.5" step="0.1" oninput="document.getElementById('ton-res').innerHTML='Получите: <b>⭐ '+Math.floor((Number(this.value)||0)*cfg.tonRate*1.1)+'</b>'" /><div class="warn-box" id="ton-res">Получите: <b>⭐ ${Math.floor(0.5 * cfg.tonRate * 1.1)}</b></div><button class="gold-btn" onclick="toast('Оплата TON / GRAM скоро будет подключена!')">Пополнить в TON / GRAM</button>`;
   } else {
-    wb.innerHTML = `
-      <div class="warn-box">⚠️ Принимаются <b>только коллекционные NFT-подарки</b>. Обычные подарки (мишка, сердце, кольцо) не начисляются и не возвращаются.</div>
-      <p class="muted" style="line-height:1.5">1. Перейдите в профиль @${cfg.supportUser}<br>2. Отправьте коллекционный NFT-подарок<br>3. Звёзды зачислятся на баланс</p>
-      <button class="gold-btn" onclick="openSupport()">Открыть профиль @${cfg.supportUser}</button>
-    `;
+    wb.innerHTML = `<div class="warn-box">⚠️ Принимаются <b>только коллекционные NFT-подарки</b>. Обычные подарки не начисляются.</div><p class="muted">Отправьте NFT-подарок на @${cfg.supportUser}</p><button class="gold-btn" onclick="openSupport()">Открыть @${cfg.supportUser}</button>`;
   }
   document.getElementById('modal-backdrop').classList.remove('hidden');
 }
-
-function setExVal(v) { document.getElementById('ex-tickets').value = v; updExPreview(); }
-function updExPreview() {
-  const t = Number(document.getElementById('ex-tickets').value) || 0;
-  document.getElementById('ex-prev').innerHTML = `Получите: <b>${Math.floor(t / cfg.ticketPerStar)} ⭐</b>`;
-}
+function setExVal(v) { document.getElementById('ex-tickets').value = v; document.getElementById('ex-prev').innerHTML = `Получите: <b>${Math.floor(v / cfg.ticketPerStar)} ⭐</b>`; }
 function doExchange() {
-  const t = Number(document.getElementById('ex-tickets').value) || 0;
-  const stars = Math.floor(t / cfg.ticketPerStar);
+  const stars = Math.floor((Number(document.getElementById('ex-tickets').value) || 0) / cfg.ticketPerStar);
   const spent = stars * cfg.ticketPerStar;
-  if (stars <= 0 || state.tickets < spent) return toast(`Минимум ${cfg.ticketPerStar} 🎟️ на балансе!`);
-  state.tickets -= spent;
-  state.stars += stars;
-  addLog(`Обменник (${spent} 🎟️ → ${stars} ⭐)`, `+${stars} ⭐`);
-  saveAll();
-  closeModal();
-  toast(`Успешно обменяно: +${stars} ⭐!`);
+  if (stars <= 0 || state.tickets < spent) return toast(`Минимум ${cfg.ticketPerStar} 🎟️!`);
+  state.tickets -= spent; state.stars += stars; addLog(`Обмен (${spent} 🎟️)`, `+${stars} ⭐`); saveAll(); closeModal(); toast(`+${stars} ⭐!`);
 }
 /* === ПОЛНОЭКРАННЫЕ ИГРЫ И КНОПКИ x2 x3 x4 === */
 let gameCur = 'tickets';
@@ -718,8 +600,7 @@ function joinPvp() {
   const total = pvpList.reduce((s, p) => s + p.bet, 0);
   document.getElementById('pvp-bank').textContent = `Банк: ${total} ${unit} • Игроков: ${pvpList.length}`;
   document.getElementById('pvp-players').innerHTML = pvpList.map(p => `<div class="task-row"><b><i style="color:${p.color}">●</i> ${p.name}</b><span>${p.bet} ${unit} (${Math.round(p.bet / total * 100)}%)</span></div>`).join('');
-}
-/* === ПРОФИЛЬ, АДМИН-ПАНЕЛЬ И ЖИВАЯ ЛЕНТА LIVE === */
+}/* === ПРОФИЛЬ, АДМИН-ПАНЕЛЬ И ЖИВАЯ ЛЕНТА LIVE === */
 function renderProfile() {
   const ava = state.customAva || tgUser.photo_url || 'https://dicebear.com' + tgUser.id;
   document.getElementById('prof-ava').src = ava;

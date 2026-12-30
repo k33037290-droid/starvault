@@ -124,6 +124,68 @@
     .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 10px; font-weight: 600; padding: 6px 10px; border-radius: 16px; cursor: pointer; transition: 0.2s; }
     .nav-item.active { background: rgba(255,255,255,0.14); color: #fff; box-shadow: inset 0 1px 1px rgba(255,255,255,0.2); }
     .nav-ico { font-size: 18px; }
+        /* Стили заданий, профиля, игр и всплывающих окон */
+    .task-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .task-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .task-row:first-child { padding-top: 0; }
+    .task-ico { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .ico-orange { background: #f39c12; } .ico-blue { background: #2980b9; } .ico-green { background: #27ae60; } .ico-purple { background: #8e44ad; }
+    .task-info { flex: 1; min-width: 0; }
+    .task-name { font-size: 13px; font-weight: 700; }
+    .task-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .prog-line { height: 5px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 6px; overflow: hidden; }
+    .prog-fill-purple { height: 100%; background: var(--purple); border-radius: 4px; }
+    .reward-pill { background: rgba(41,144,255,0.18); border: 1px solid rgba(41,144,255,0.4); color: #7cc0ff; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+    .reward-pill.done { background: rgba(46,204,113,0.2); border-color: #2ecc71; color: #2ecc71; }
+    .mini-add-btn { background: var(--blue); border: none; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+    .ref-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
+    .ref-hint { font-size: 11px; color: var(--muted); margin: 8px 0 12px; text-align: center; }
+    .ref-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ref-btns button, .full-btn { padding: 11px; border-radius: 12px; font-weight: 700; font-size: 13px; border: none; cursor: pointer; width: 100%; color: #fff; margin-bottom: 6px; }
+
+    .prof-sub { display: none; } .prof-sub.active { display: block; }
+    .profile-hero { display: flex; align-items: center; gap: 14px; }
+    .avatar-large { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #2bb3c0, #1c7ed6); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; overflow: hidden; cursor: pointer; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.25); }
+    .avatar-large img { width: 100%; height: 100%; object-fit: cover; }
+    .small-pill-btn { margin-top: 6px; background: var(--card-light); border: 1px solid var(--border); color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
+    .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .promo-input-row { display: flex; gap: 8px; }
+    input, select { width: 100%; background: #0f1b2e; border: 1px solid var(--border); color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 13px; outline: none; margin-bottom: 8px; }
+    .promo-input-row input { margin-bottom: 0; }
+    .promo-input-row button { width: auto; padding: 0 18px; border-radius: 12px; color: #fff; font-weight: 700; border: none; cursor: pointer; }
+    .top3-prizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; text-align: center; }
+    .prize-mini { background: #101d30; border-radius: 12px; padding: 10px 4px; border: 1px solid var(--border); }
+    .prize-mini div { font-size: 30px; margin-bottom: 6px; }
+    .prize-mini span { background: var(--purple); font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 8px; }
+
+    /* Полноэкранные игры */
+    .full-game-overlay { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: none; flex-direction: column; padding: 12px; overflow-y: auto; }
+    .full-game-overlay.open { display: flex; }
+    .fg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .back-btn { background: var(--card-light); border: 1px solid var(--border); color: #fff; padding: 7px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .fg-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; background: radial-gradient(circle, #1a2e4f 0%, #0d1726 100%); border-radius: 20px; border: 1px solid var(--border); padding: 16px; margin-bottom: 12px; position: relative; min-height: 250px; }
+    .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 290px; }
+    .mine-cell { aspect-ratio: 1; background: var(--card-light); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; font-weight: 800; }
+    .mine-cell.safe { background: rgba(46,204,113,0.25); border-color: #2ecc71; }
+    .mine-cell.boom { background: rgba(229,91,91,0.35); border-color: var(--coral); }
+    .pvp-ring { width: 200px; height: 200px; border-radius: 50%; border: 8px solid transparent; background: linear-gradient(var(--bg), var(--bg)) padding-box, conic-gradient(#ff5e62, #ff9966, #f9d423, #2ecc71, #2990ff, #8e44ad, #ff5e62) border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 3s cubic-bezier(0.15, 0.85, 0.25, 1); }
+
+    /* Всплывающие модальные окна снизу (прячут всё лишнее до нажатия) */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(5, 10, 18, 0.85); backdrop-filter: blur(8px); display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { width: 100%; max-width: 480px; background: #142238; border-radius: 24px 24px 0 0; padding: 18px 16px 28px; border-top: 1px solid rgba(255,255,255,0.15); max-height: 88vh; overflow-y: auto; animation: slideUp 0.25s ease; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .case-roller-wrap { position: relative; overflow: hidden; background: #0c1524; border-radius: 16px; padding: 14px 0; margin: 12px 0; border: 1px solid var(--border); }
+    .case-pointer { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: var(--gold); z-index: 5; transform: translateX(-50%); box-shadow: 0 0 10px var(--gold); }
+    .case-strip { display: flex; gap: 8px; transition: transform 3.8s cubic-bezier(0.12, 0.82, 0.2, 1); padding-left: 50%; }
+    .case-drop-item { width: 76px; height: 84px; background: var(--card-light); border-radius: 12px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 30px; border: 1px solid var(--border); }
+    .case-drop-item span { font-size: 10px; color: var(--gold); font-weight: 700; margin-top: 4px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0; }
+    .cal-cell { background: #0f1b2e; border: 1px solid var(--border); border-radius: 10px; padding: 8px 2px; text-align: center; font-size: 11px; }
+    .cal-cell.claimed { background: rgba(46,204,113,0.2); border-color: #2ecc71; }
+    .cal-cell.today { border-color: var(--gold); box-shadow: 0 0 8px rgba(245,166,35,0.4); }
+    .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #1e3557; border: 1px solid #3d7bc4; color: #fff; padding: 9px 16px; border-radius: 14px; font-size: 12px; font-weight: 700; z-index: 200; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.45); white-space: nowrap; }
+
   </style>
 </head>
     <!-- 3. ИГРЫ -->

@@ -436,7 +436,7 @@ function filterGifts(cat, btn) {
   document.getElementById('gifts-grid').innerHTML = list.map(g => `
     <div class="gift-card ${g.cat === 'nft' ? 'nft' : g.cat === 'premium' ? 'prem' : ''}" onclick="openGiftModal('${g.id}')">
       ${g.cat === 'nft' ? '<span class="nft-ribbon">маркет</span>' : ''}
-      <div class="art-3d" style="margin:4px 0">${g.svg}</div>
+      <img class="gift-3d-pic" src="${g.img}" alt="${g.name}" />
       <div><div class="gift-name">${g.name}</div><div class="gift-price">⭐ ${g.stars}</div></div>
     </div>`).join('');
 }
@@ -446,12 +446,11 @@ function openGiftModal(id) {
   const usd = (g.stars * cfg.starUsd).toFixed(2);
   document.getElementById('modal-content').innerHTML = `
     <div class="sheet-head"><b>${g.name}</b><button class="close-x" onclick="closeModal()">✕</button></div>
-    <div style="text-align:center;padding:8px 0"><div class="art-3d" style="transform:scale(1.35);margin:12px 0">${g.svg}</div><h3 style="color:var(--gold)">⭐ ${g.stars} ${g.cat !== 'base' ? `<small class="muted">(≈ $${usd})</small>` : ''}</h3></div>
+    <div style="text-align:center;padding:8px 0"><img class="gift-3d-pic" style="width:88px;height:88px" src="${g.img}" /><h3 style="color:var(--gold);margin-top:6px">⭐ ${g.stars} ${g.cat !== 'base' ? `<small class="muted">(≈ $${usd})</small>` : ''}</h3></div>
     <input id="gift-target" placeholder="@username получателя" value="${tgUser.username ? '@' + tgUser.username : ''}" />
     <button class="gold-btn" style="margin-top:8px" onclick="orderGift('${g.id}')">Вывести за ${g.stars} ⭐</button>`;
   document.getElementById('modal-backdrop').classList.remove('hidden');
 }
-
 function orderGift(id) {
   const g = GIFTS_CATALOG.find(x => x.id === id);
   const target = document.getElementById('gift-target').value.trim();
@@ -562,20 +561,21 @@ function openGame(mode) {
       <div class="mines-grid" id="mines-board">${Array(25).fill(0).map((_, i) => `<div class="mine-cell" onclick="hitMine(${i})"></div>`).join('')}</div>
       <div class="task-row"><span>КОЛИЧЕСТВО МИН</span><input id="bombs-slider" type="range" min="2" max="24" value="3" oninput="updMinesSlider()" style="max-width:150px"/><b id="bombs-val" style="color:#38bdf8">3</b></div>
       ${renderBetBox(minBet, unit, 'mines-btn', 'Начать игру', 'startMines')}`;
-  } else if (mode === 'wheel') {
-    const nums = Array.from({ length: 15 }, (_, i) => `<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(${i*24+12}deg) translateY(-106px)">${i}</span>`).join('');
+} else if (mode === 'wheel') {
+    const nums = Array.from({ length: 15 }, (_, i) => `<span class="wheel-num" style="transform:translate(-50%,-50%) rotate(${i*24+12}deg) translateY(-102px)">${i}</span>`).join('');
     body.innerHTML = `${curBar}
+      <div id="dbl-status" class="dbl-res-banner">Выбери цвет ставки ниже</div>
       <div class="wheel-wrap">
         <div class="wheel-ptr">▼</div>
         <div class="wheel-disc" id="wheel-disc" style="background:conic-gradient(#10b981 0deg 24deg, #ef4444 24deg 48deg, #1e293b 48deg 72deg, #ef4444 72deg 96deg, #1e293b 96deg 120deg, #ef4444 120deg 144deg, #1e293b 144deg 168deg, #ef4444 168deg 192deg, #1e293b 192deg 216deg, #ef4444 216deg 240deg, #1e293b 240deg 264deg, #ef4444 264deg 288deg, #1e293b 288deg 312deg, #ef4444 312deg 336deg, #1e293b 336deg 360deg)">${nums}</div>
         <div class="wheel-center" id="wheel-res">×2</div>
       </div>
       <div class="dbl-btns">
-        <button class="dbl-btn dbl-red" onclick="spinWheel('red')">Красный ×2</button>
-        <button class="dbl-btn dbl-blk" onclick="spinWheel('blk')">Чёрный ×2</button>
-        <button class="dbl-btn dbl-grn" onclick="spinWheel('grn')">Зелёный 0 • ×14</button>
+        <button class="dbl-btn dbl-red" onclick="openDblBet('red','Красный ×2')">Красный ×2</button>
+        <button class="dbl-btn dbl-blk" onclick="openDblBet('blk','Чёрный ×2')">Чёрный ×2</button>
+        <button class="dbl-btn dbl-grn" onclick="openDblBet('grn','Зелёный 0 • ×14')">Зелёный 0 • ×14</button>
       </div>
-      ${renderBetBox(minBet, unit, '', '', '')}`;
+      <div id="dbl-bet-drawer" class="hidden"></div>`;
   } else if (mode === 'pvp') {
     body.innerHTML = `${curBar}
       <div class="pvp-stage">
@@ -720,7 +720,23 @@ function hitMine(idx) {
 }
 
 let dblDeg = 0, dblBusy = false;
-function spinWheel(choice) {
+let dblDeg = 0, dblBusy = false, dblSide = 'red';
+function openDblBet(side, title) {
+  if (dblBusy) return;
+  dblSide = side;
+  const minBet = getGameMin('wheel');
+  const unit = gameCur === 'stars' ? '⭐' : '🎟️';
+  const box = document.getElementById('dbl-bet-drawer');
+  box.classList.remove('hidden');
+  box.innerHTML = `<div class="bet-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>Ставка на: ${title}</b><button class="close-x" onclick="document.getElementById('dbl-bet-drawer').classList.add('hidden')">✕</button></div>
+    <input id="bet-in" type="number" min="${minBet}" placeholder="Мин. ставка: ${minBet} ${unit}" value="${minBet}" />
+    <div class="bet-quick"><button onclick="mulBet(2)">×2</button><button onclick="mulBet(3)">×3</button><button onclick="mulBet(4)">×4</button><button onclick="mulBet('max')">Макс</button></div>
+    <button class="gold-btn" onclick="spinWheel()">Крутить барабан</button>
+  </div>`;
+}
+
+function spinWheel() {
   if (dblBusy) return;
   const bet = Math.floor(Number(document.getElementById('bet-in').value) || 0);
   const unit = gameCur === 'stars' ? '⭐' : '🎟️';
@@ -729,7 +745,11 @@ function spinWheel(choice) {
   state.gamesToday++; state.nonce++; saveAll(); updGameBal();
 
   dblBusy = true;
-  document.getElementById('wheel-res').textContent = choice === 'grn' ? '×14' : '×2';
+  document.getElementById('dbl-bet-drawer').classList.add('hidden');
+  const st = document.getElementById('dbl-status');
+  st.className = 'dbl-res-banner'; st.textContent = 'Барабан вращается...';
+  document.getElementById('wheel-res').textContent = dblSide === 'grn' ? '×14' : '×2';
+
   const sector = Math.floor(Math.random() * 15);
   const resColor = sector === 0 ? 'grn' : (sector % 2 === 1 ? 'red' : 'blk');
   dblDeg += 1440 + (360 - (sector * 24 + 12));
@@ -737,16 +757,21 @@ function spinWheel(choice) {
 
   setTimeout(() => {
     dblBusy = false;
-    if (resColor === choice) {
-      const mult = choice === 'grn' ? 14 : 2;
+    if (resColor === dblSide) {
+      const mult = dblSide === 'grn' ? 14 : 2;
       const win = bet * mult;
       if (gameCur === 'stars') state.stars += win; else state.tickets += win;
       addLog(`Double #${sector} (×${mult})`, `+${win} ${unit}`);
       saveAll(); updGameBal();
-      toast(`Выпало #${sector}! Победа +${win} ${unit}`);
-    } else toast(`Выпало число #${sector}`);
+      st.className = 'dbl-res-banner win';
+      st.textContent = `🎉 ВЫ ВЫИГРАЛИ +${win} ${unit} (число #${sector})`;
+    } else {
+      st.className = 'dbl-res-banner lose';
+      st.textContent = `❌ ПОРАЖЕНИЕ (выпало число #${sector})`;
+    }
   }, 3350);
 }
+
 
 let pvpList = [], pvpSec = 15, pvpAngle = 0, pvpJoined = false;
 function drawPvpCanvas() {

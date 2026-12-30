@@ -120,14 +120,13 @@ function renderHeader() {
   document.getElementById('banner-title').textContent = cfg.bannerTitle;
   document.getElementById('banner-sub').textContent = cfg.bannerSub;
 }
-
+/* === РЕКЛАМА, КЕЙС STANDOFF 2, КАЛЕНДАРЬ И ПРОМО === */
 function watchAd() {
   if (state.adsToday >= 15) return toast('Лимит 15 реклам на сегодня исчерпан!');
   state.adsToday++; state.tickets += 10;
   addLog('Видеореклама', '+10 🎟️'); saveAll(); toast('+10 🎟️ начислено!');
 }
 
-/* КРУТКА КЕЙСА КАК В STANDOFF 2 + СОДЕРЖИМОЕ */
 function openDailyCaseFull() {
   document.getElementById('game-fullscreen').classList.remove('hidden');
   document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
@@ -191,7 +190,7 @@ function spinDailyCase() {
     document.getElementById('case-spin-btn').disabled = false;
   }, 3950);
 }
-/* === КАЛЕНДАРЬ С ЧЕСТНЫМИ ГАЛОЧКАМИ И МИШКОЙ ЗА ПОЛНЫЙ МЕСЯЦ === */
+
 function openCalendarFull() {
   document.getElementById('game-fullscreen').classList.remove('hidden');
   document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
@@ -267,8 +266,7 @@ function activatePromo() {
   else { state.tickets += p.amount; addLog(`Промо ${code}`, `+${p.amount} 🎟️`); toast(`+${p.amount} 🎟️!`); }
   saveAll(); document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
 }
-
-/* === ЗАДАНИЯ С КРУПНЫМИ КАРТОЧКАМИ === */
+/* === ЗАДАНИЯ, БИРЖА И ПОЛНОЭКРАННЫЕ ДРУЗЬЯ === */
 function renderTasks() {
   document.getElementById('op-list').innerHTML = cfg.channels.map(ch => {
     const done = state.doneOps[ch.id];
@@ -373,30 +371,19 @@ function submitOffer() {
   }
   saveAll(); renderTasks(); closeModal(); toast('Задание добавлено!');
 }
-/* === ПОЛНОЭКРАННЫЕ ДРУЗЬЯ, 3D-ПОДАРКИ И КОШЕЛЁК === */
+
 function getMyRefLink() {
   const bot = (cfg.botUsername || 'StarVaultBot').replace('@', '').trim();
   return 'https://t.me' + '/' + bot + '?start=' + tgUser.id;
 }
-
-function getMyRefCode() {
-  return 'SV' + String(tgUser.id).slice(-5);
-}
+function getMyRefCode() { return 'SV' + String(tgUser.id).slice(-5); }
 
 function inviteFriend() {
   const link = 'https://t.me' + '/share/url?url=' + encodeURIComponent(getMyRefLink()) + '&text=' + encodeURIComponent('Забирай подарки Telegram бесплатно в StarVault!');
   tg?.openTelegramLink ? tg.openTelegramLink(link) : window.open(link, '_blank');
 }
-
-function copyRefLink() {
-  navigator.clipboard?.writeText(getMyRefLink());
-  toast('Персональная ссылка скопирована!');
-}
-
-function copyMyRefCode() {
-  navigator.clipboard?.writeText(getMyRefCode());
-  toast('Реферальный код скопирован!');
-}
+function copyRefLink() { navigator.clipboard?.writeText(getMyRefLink()); toast('Персональная ссылка скопирована!'); }
+function copyMyRefCode() { navigator.clipboard?.writeText(getMyRefCode()); toast('Реферальный код скопирован!'); }
 
 function claimRefBank() {
   if (state.refBank <= 0) return toast('Реферальная копилка пока пуста');
@@ -410,16 +397,9 @@ function claimRefBank() {
 function openFriendsFull(tab = 'all') {
   document.getElementById('game-fullscreen').classList.remove('hidden');
   document.getElementById('game-bal').textContent = `🎟️ ${state.tickets}`;
-  const refUrl = getMyRefLink();
-  const refCode = getMyRefCode();
   const list = tab === 'all' ? state.refList : state.refList.filter(r => r.active === (tab === 'active'));
-
   const listHtml = list.length ? list.map(f => `
-    <div class="task-row">
-      ${renderAvatarHtml(f.name, '', '', false)}
-      <div class="task-info"><b>${f.name}</b><span style="color:var(--muted)">${f.date || 'Сегодня'}</span></div>
-      <span class="btn-sm ${f.active ? 'done' : ''}">${f.active ? '✓ Активен' : '⏳ Ждём'}</span>
-    </div>`).join('')
+    <div class="task-row">${renderAvatarHtml(f.name, '', '', false)}<div class="task-info"><b>${f.name}</b><span style="color:var(--muted)">${f.date || 'Сегодня'}</span></div><span class="btn-sm ${f.active ? 'done' : ''}">${f.active ? '✓ Активен' : '⏳ Ждём'}</span></div>`).join('')
     : '<p class="muted" style="text-align:center;padding:12px">Пока нет приглашённых друзей. Поделись своей ссылкой!</p>';
 
   document.getElementById('game-body').innerHTML = `
@@ -429,14 +409,8 @@ function openFriendsFull(tab = 'all') {
       <div class="art-3d">${SVG_3D.chain}</div>
     </div>
     <div class="bet-panel">
-      <div class="task-row">
-        <div class="task-info"><span style="color:var(--muted)">Моя ссылка</span><b style="font-size:12px">${refUrl}</b></div>
-        <button class="btn-sm" onclick="copyRefLink()">Копировать</button>
-      </div>
-      <div class="task-row">
-        <div class="task-info"><span style="color:var(--muted)">Личный промокод</span><b>${refCode}</b></div>
-        <button class="btn-sm" onclick="copyMyRefCode()">Копировать</button>
-      </div>
+      <div class="task-row"><div class="task-info"><span style="color:var(--muted)">Моя ссылка</span><b style="font-size:12px">${getMyRefLink()}</b></div><button class="btn-sm" onclick="copyRefLink()">Копировать</button></div>
+      <div class="task-row"><div class="task-info"><span style="color:var(--muted)">Личный промокод</span><b>${getMyRefCode()}</b></div><button class="btn-sm" onclick="copyMyRefCode()">Копировать</button></div>
       <button class="gold-btn" onclick="inviteFriend()">✈️ Пригласить друга</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
@@ -444,10 +418,7 @@ function openFriendsFull(tab = 'all') {
       <div class="gift-card" style="min-height:66px;text-align:center"><b style="font-size:18px;color:var(--green)">${state.refList.filter(x=>x.active).length}</b><small class="muted">Активных</small></div>
       <div class="gift-card" style="min-height:66px;text-align:center"><b style="font-size:16px;color:var(--gold)">${state.refBank} 🎟️</b><small class="muted">Копилка</small></div>
     </div>
-    <div class="task-row big-row">
-      <div class="task-info"><b>Доступно к сбору: ${state.refBank} 🎟️</b><span>10% от дохода друзей</span></div>
-      <button class="btn-primary" onclick="claimRefBank()">Забрать</button>
-    </div>
+    <div class="task-row big-row"><div class="task-info"><b>Доступно к сбору: ${state.refBank} 🎟️</b><span>10% от дохода друзей</span></div><button class="btn-primary" onclick="claimRefBank()">Забрать</button></div>
     <div class="filter-bar">
       <button class="f-chip ${tab==='all'?'active':''}" onclick="openFriendsFull('all')">Все (${state.refList.length})</button>
       <button class="f-chip ${tab==='active'?'active':''}" onclick="openFriendsFull('active')">Активные</button>
@@ -455,7 +426,7 @@ function openFriendsFull(tab = 'all') {
     </div>
     <div class="list-stack">${listHtml}</div>`;
 }
-
+/* === 3D-ПОДАРКИ И ЦЕНТРИРОВАННЫЙ КОШЕЛЁК === */
 function filterGifts(cat, btn) {
   if (btn) {
     document.querySelectorAll('#view-gifts .f-chip').forEach(b => b.classList.remove('active'));
@@ -524,8 +495,7 @@ function doExchange() {
   if (stars <= 0 || state.tickets < spent) return toast(`Минимум ${cfg.ticketPerStar} 🎟️!`);
   state.tickets -= spent; state.stars += stars; addLog(`Обмен (${spent} 🎟️)`, `+${stars} ⭐`); saveAll(); closeModal(); toast(`+${stars} ⭐!`);
 }
-
-/* === ИГРЫ: КАРКАС И ПЛАВНЫЙ КРАШ НА 60 FPS === */
+/* === КАРКАС ИГР И ПЛАВНЫЙ КРАШ НА 60 FPS === */
 let gameCur = 'tickets';
 let activeTimer = null, rafCrash = null;
 let crashHist = ['2.42×', '1.39×', '1.43×', '1.91×', '3.88×'];
@@ -778,7 +748,6 @@ function spinWheel(choice) {
   }, 3350);
 }
 
-/* PVP JACKPOT НА РОВНОМ CANVAS В СТИЛЕ EASY GIFT */
 let pvpList = [], pvpSec = 15, pvpAngle = 0, pvpJoined = false;
 function drawPvpCanvas() {
   const cv = document.getElementById('pvp-canvas');

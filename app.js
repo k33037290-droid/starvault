@@ -536,7 +536,7 @@ function startCrashEngine() {
     liveCrash.phase = 'wait';
     liveCrash.waitLeft = 5.0;
     liveCrash.mult = 1.0;
-    liveCrash.pts =;
+    liveCrash.pts =[];
     liveCrash.myBet = null;
     liveCrash.point = Math.random() < 0.14 ? 1.05 : +(1.22 + Math.pow(Math.random(), 2.1) * 5.8).toFixed(2);
     liveCrash.bets = Array.from({ length: 4 }, () => {

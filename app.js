@@ -136,6 +136,87 @@ function buildLayout() {
       <h3>Разместить задание</h3><input type="text" id="new-offer-title" placeholder="Название" /><input type="number" id="new-offer-reward" placeholder="Награда в билетах" /><button class="full-btn btn-blue" onclick="createUserOffer()">Опубликовать</button>
     </div></div>`;
 }
+function updateUI() {
+  document.getElementById('header-name').textContent = tgUser.first_name || 'Кирилл';
+  document.getElementById('prof-name').textContent = tgUser.first_name || 'Кирилл';
+  document.getElementById('prof-id').textContent = tgUser.id;
+  document.getElementById('balance-icon').textContent = state.showStars ? '⭐' : '🎟️';
+  document.getElementById('balance-val').textContent = state.showStars ? state.stars : state.tickets;
+  const pct = Math.min(100, Math.round((state.tickets / (15 * state.rate)) * 100));
+  document.getElementById('bear-prog-text').textContent = state.tickets;
+  document.getElementById('bear-prog-fill').style.width = pct + '%';
+  document.getElementById('ad-limit-badge').textContent = `${state.adsToday}/15`;
+  document.getElementById('promo-keys-count').textContent = state.promoKeys;
+  document.getElementById('cal-day-badge').textContent = `День ${state.calDay}`;
+  document.getElementById('sponsor-title').textContent = state.bannerTitle;
+  document.getElementById('wallet-rate-text').textContent = `${state.rate} 🎟️ = 1 ⭐`;
+  if (Number(tgUser.id) === ADMIN_ID) {
+    document.getElementById('admin-panel-box').style.display = 'block';
+    document.getElementById('adm-promos-list').innerHTML = state.promos.map((p, i) => `<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px"><span><b>${p.code}</b> (${p.val}, ост:${p.uses})</span><span style="color:var(--coral);cursor:pointer" onclick="state.promos.splice(${i},1);saveState()">✕</span></div>`).join('');
+  }
+  if (state.avatar) { document.getElementById('header-avatar').innerHTML = `<img src="${state.avatar}">`; document.getElementById('prof-avatar').innerHTML = `<img src="${state.avatar}">`; }
+  document.getElementById('history-list').innerHTML = state.history.map(h => `<div style="font-size:12px;padding:6px 0;border-bottom:1px solid var(--brd)">${h}</div>`).join('');
+}
+
+function toggleCurrency() { state.showStars = !state.showStars; updateUI(); }
+function switchTab(id) { document.querySelectorAll('.tab-view').forEach(e => e.classList.remove('active')); document.getElementById('tab-' + id).classList.add('active'); document.querySelectorAll('.nav-item').forEach(e => e.classList.toggle('active', e.dataset.tab === id)); }
+function switchProfileSub(s, b) { document.querySelectorAll('.prof-sub').forEach(e => e.classList.remove('active')); document.getElementById('prof-sub-' + s).classList.add('active'); b.parentElement.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); }
+function openModal(id) { document.getElementById(id).classList.add('open'); if (id === 'calendar-modal') renderCalendar(); }
+function closeAllModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+
+function watchAd() { if (state.adsToday >= 15) return showToast('Лимит 15 видео!'); state.adsToday++; state.tickets += 10; addHistory('🎬 Реклама: +10 🎟️'); saveState(); showToast('+10 🎟️!'); }
+function openDailyCase() { if (Date.now() - state.lastDaily < 86400000) return showToast('Кейс уже открыт сегодня!'); state.lastDaily = Date.now(); state.tickets += 30; addHistory('📦 Кейс 24ч: +30 🎟️'); saveState(); showToast('+30 🎟️!'); }
+function renderCalendar() { let h = ''; for (let d = 1; d <= 30; d++) h += `<div class="cal-cell ${d < state.calDay ? 'claimed' : d === state.calDay ? 'today' : ''}"><b>Д${d}</b><br>+${d*10}🎟️</div>`; document.getElementById('calendar-days-grid').innerHTML = h; }
+function claimCalendarDay() { const t = new Date().toDateString(); if (state.lastCalClaim === t) return showToast('Уже забрано сегодня!'); const r = state.calDay * 10; state.tickets += r; state.lastCalClaim = t; addHistory(`📅 Календарь Д${state.calDay}: +${r} 🎟️`); state.calDay = state.calDay >= 30 ? 1 : state.calDay + 1; saveState(); renderCalendar(); showToast(`+${r} 🎟️!`); }
+
+function activatePromoCode(c) {
+  const inp = document.getElementById('promo-code-input'); const code = (c || inp.value).trim().toUpperCase();
+  const p = state.promos.find(x => x.code === code && x.uses > 0);
+  if (!p) return showToast('Код не найден');
+  p.uses--; if (p.type === 'tickets') state.tickets += +p.val; if (p.type === 'stars') state.stars += +p.val; if (p.type === 'case') state.promoKeys += +p.val;
+  addHistory(`🎟️ Промокод ${code}`); inp.value = ''; saveState(); showToast(`Код ${code} активирован!`);
+}
+
+function spinPromoCase() {
+  const c = document.getElementById('modal-promo-input').value.trim(); if (c) { activatePromoCode(c); document.getElementById('modal-promo-input').value = ''; return; }
+  if (state.promoKeys <= 0) return showToast('Нет ключей Promo Box!');
+  state.promoKeys--; saveState(); const strip = document.getElementById('promo-roulette-strip');
+  const pool = ['🎟️ +50', '🧸 Мишка', '🎟️ +100', '🌹 Роза']; let h = '';
+  for (let i = 0; i < 30; i++) { const x = (i === 24 ? pool[0] : pool[Math.floor(Math.random()*pool.length)]).split(' '); h += `<div class="case-drop-item">${x[0]}<span style="font-size:10px;color:var(--gold)">${x[1]}</span></div>`; }
+  strip.style.transition = 'none'; strip.style.transform = 'translateX(0)'; strip.innerHTML = h;
+  setTimeout(() => { strip.style.transition = 'transform 3.6s cubic-bezier(0.12,0.82,0.2,1)'; strip.style.transform = 'translateX(-1920px)'; }, 50);
+  setTimeout(() => { state.tickets += 50; addHistory('🧰 Promo Box: +50 🎟️'); saveState(); showToast('Выпало +50 🎟️!'); }, 3700);
+}
+
+function renderGifts(f = 'all') {
+  const list = f === 'nft' ? giftsCatalog.filter(g => g.nft) : giftsCatalog;
+  document.getElementById('gifts-grid').innerHTML = list.map(g => `<div class="gift-tile" onclick="selectGift('${g.id}',this)">${g.nft?'<div class="nft-ribbon">маркет</div>':''}<div style="font-size:40px;margin:6px 0">${g.ico}</div><div style="font-size:10px;color:var(--muted);margin-bottom:4px">${g.name}</div><div class="gold-pill">⭐ ${g.stars}</div></div>`).join('');
+}
+function filterGifts(f, b) { b.parentElement.querySelectorAll('.seg-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); renderGifts(f); }
+function selectGift(id, el) {
+  el.classList.add('wobble'); setTimeout(() => el.classList.remove('wobble'), 300);
+  const g = giftsCatalog.find(x => x.id === id), cost = g.stars * state.rate;
+  document.getElementById('selected-gift-preview').innerHTML = `<div style="font-size:60px">${g.ico}</div><h3>${g.name}</h3><p style="color:var(--muted);font-size:13px;margin-top:4px">Цена: <b style="color:var(--gold)">${cost} 🎟️</b></p>`;
+  document.getElementById('confirm-withdraw-btn').onclick = () => { if (state.tickets < cost) return showToast('Мало билетов!'); state.tickets -= cost; addHistory(`🎁 Вывод: ${g.name}`); saveState(); closeAllModals(); showToast(`Заявка на ${g.name} отправлена!`); };
+  openModal('gift-withdraw-modal');
+}
+
+function renderTasks() {
+  document.getElementById('op-tasks-list').innerHTML = ['Канал спонсора #1', 'Чат игроков StarVault'].map((t, i) => {
+    const id = 'op' + i, done = state.completedTasks.includes(id);
+    return `<div class="task-row"><div class="task-ico">📢</div><div style="flex:1"><div style="font-size:13px;font-weight:700">${t}</div><div style="font-size:11px;color:var(--muted)">+25 🎟️</div></div><button class="reward-pill ${done?'done':''}" onclick="claimTask('${id}',25)">${done?'✓':'+25 🎟️'}</button></div>`;
+  }).join('');
+  document.getElementById('exchange-offers-list').innerHTML = state.offers.map(o => {
+    const id = 'off' + o.id, done = state.completedTasks.includes(id);
+    return `<div class="task-row"><div class="task-ico">⭐</div><div style="flex:1"><div style="font-size:13px;font-weight:700">${o.title}</div></div><button class="reward-pill ${done?'done':''}" onclick="claimTask('${id}',${o.reward})">${done?'✓':'+'+o.reward+' 🎟️'}</button></div>`;
+  }).join('');
+}
+function claimTask(id, r) { if (state.completedTasks.includes(id)) return; state.completedTasks.push(id); state.tickets += r; addHistory(`✅ Задание: +${r} 🎟️`); saveState(); renderTasks(); showToast(`+${r} 🎟️!`); }
+function createUserOffer() { const t = document.getElementById('new-offer-title').value.trim(), r = +document.getElementById('new-offer-reward').value || 25; if (!t) return; if (Number(tgUser.id) !== ADMIN_ID) { if (state.stars < 50) return showToast('Нужно 50 ⭐'); state.stars -= 50; } state.offers.unshift({ id: Date.now(), title: t, reward: r }); saveState(); renderTasks(); closeAllModals(); showToast('Опубликовано!'); }
+function exchangeTicketsToStars() { const v = +document.getElementById('ex-tickets-input').value; if (v < state.rate || state.tickets < v) return showToast(`Минимум ${state.rate} 🎟️`); const s = Math.floor(v / state.rate); state.tickets -= s * state.rate; state.stars += s; saveState(); showToast(`+${s} ⭐!`); }
+function openPayDetails(m) { const b = document.getElementById('pay-details-box'); b.style.display = 'block'; b.innerHTML = m === 'Stars' ? `<button class="full-btn btn-blue" onclick="showToast('Заявка на 100 ⭐ отправлена!')">Оплатить 100 ⭐</button>` : `<p style="font-size:11px;word-break:break-all;margin-bottom:8px">${state.walletAddr}</p><button class="full-btn btn-blue" onclick="showToast('Заявка ${m} отправлена!')">Я оплатил ${m}</button>`; }
+function saveAdminSettings() { state.rate = +document.getElementById('adm-rate').value || 300; state.bannerTitle = document.getElementById('adm-banner-title').value; state.bannerUrl = document.getElementById('adm-banner-url').value; state.walletAddr = document.getElementById('adm-wallet-addr').value; saveState(); showToast('Сохранено!'); }
+
 function adminCreatePromo() {
   const code = document.getElementById('adm-promo-name').value.trim().toUpperCase();
   const type = document.getElementById('adm-promo-type').value;

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StarVault</title>
+  <script src="https://telegram.org"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="user-pill" onclick="switchTab('profile')">
+        <img id="hdr-ava" src="" alt="" />
+        <div class="user-meta">
+          <span id="hdr-name">Игрок</span>
+          <span class="online-badge"><i class="dot"></i><b id="online-cnt">128</b> онлайн</span>
+        </div>
+      </div>
+
+      <div class="logo-btn" onclick="switchTab('home', true)">StarVault</div>
+
+      <div class="bal-capsule">
+        <div class="bal-val" onclick="toggleCurrency()">
+          <span id="hdr-cur-icon">🎟️</span>
+          <b id="hdr-bal">0</b>
+        </div>
+        <button class="plus-btn" onclick="openWallet('exchange')">+</button>
+      </div>
+    </header>
+
+    <div class="live-strip">
+      <div class="live-tag">LIVE</div>
+      <div class="live-track" id="live-track"></div>
+    </div>
+
+    <main class="views">
+      <!-- 1. ГЛАВНАЯ -->
+      <section id="view-home" class="view active">
+        <div class="goal-card">
+          <div class="goal-top">
+            <span>🧸 Плюшевый мишка — <b>15 ⭐</b></span>
+            <span id="goal-txt">0 / 4 500 🎟️</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill gold" id="goal-bar"></div></div>
+        </div>
+
+        <a id="sponsor-banner" class="banner-card" href="#" target="_blank">
+          <div class="banner-icon">🎁</div>
+          <div class="banner-info">
+            <b id="banner-title">Наш звёздный канал</b>
+            <span id="banner-sub">Забирай бонусы и новости StarVault</span>
+          </div>
+          <span class="arrow">›</span>
+        </a>
+
+        <div class="farm-grid">
+          <div class="farm-card c-green" onclick="watchAd()">
+            <div class="f-art">🎬</div>
+            <div class="f-title">Реклама</div>
+            <div class="f-sub" id="ad-limit">0 / 15</div>
+            <div class="f-pill">+10 🎟️</div>
+          </div>
+
+          <div class="farm-card c-red" onclick="openDailyCaseModal()">
+            <div class="f-art">🎁</div>
+            <div class="f-title">Кейс 24ч</div>
+            <div class="f-sub" id="case-status">3 рекламы</div>
+            <div class="f-pill">Открыть</div>
+          </div>
+
+          <div class="farm-card c-amber" onclick="openCalendarModal()">
+            <div class="f-art">📅</div>
+            <div class="f-title">Календарь</div>
+            <div class="f-sub" id="cal-day">День 1/30</div>
+            <div class="f-pill">Забрать</div>
+          </div>
+        </div>
+
+        <div class="promo-row">
+          <div class="promo-box">
+            <div class="p-head">🎟️ Промо-кейс (Билеты и ⭐)</div>
+            <div class="p-input-row">
+              <input id="promo-input" type="text" placeholder="Введи код стримера..." />
+              <button onclick="activatePromo()">OK</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ЗАДАНИЯ -->
+      <section id="view-tasks" class="view">
+        <div class="sec-title">Задания <small>7 каналов ОП</small></div>
+        <div id="op-list" class="list-stack"></div>
+
+        <div class="sec-title">Задания дня <small>Сброс 24ч</small></div>
+        <div id="daily-list" class="list-stack"></div>
+
+        <div class="sec-title">
+          Биржа и Офферы
+          <button class="mini-act" onclick="openCreateOffer()">+ Разместить</button>
+        </div>
+        <div id="offer-list" class="list-stack"></div>
+
+        <div class="sec-title">Рефералы</div>
+        <div class="ref-card">
+          <div class="ref-stats">
+            <div><span>Друзей</span><b id="ref-cnt">0</b></div>
+            <div><span>Копилка 10%</span><b id="ref-bank">0 🎟️</b></div>
+            <button class="btn-sm" onclick="claimRefBank()">Забрать</button>
+          </div>
+          <div class="ref-btns">
+            <button class="btn-primary" onclick="inviteFriend()">Пригласить</button>
+            <button class="btn-ghost" onclick="copyRefLink()">Копировать ссылку</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ИГРЫ -->
+      <section id="view-games" class="view">
+        <div class="games-grid">
+          <div class="game-tile g-rocket" onclick="openGame('crash')">
+            <span class="g-online"><i></i> 134 играют</span>
+            <div class="g-art">🚀</div>
+            <div class="g-name">Ракетка</div>
+            <div class="g-min">от 50 🎟️ / 1 ⭐</div>
+          </div>
+          <div class="game-tile g-mines" onclick="openGame('mines')">
+            <span class="g-online"><i></i> 89 играют</span>
+            <div class="g-art">💎</div>
+            <div class="g-name">Мины 5×5</div>
+            <div class="g-min">от 100 🎟️ / 1 ⭐</div>
+          </div>
+          <div class="game-tile g-wheel" onclick="openGame('wheel')">
+            <span class="g-online"><i></i> 62 играют</span>
+            <div class="g-art">🎡</div>
+            <div class="g-name">Рулетка</div>
+            <div class="g-min">от 10 🎟️ / 1 ⭐</div>
+          </div>
+          <div class="game-tile g-pvp" onclick="openGame('pvp')">
+            <span class="g-online"><i></i> 47 играют</span>
+            <span class="g-badge">PvP</span>
+            <div class="g-art">🏆</div>
+            <div class="g-name">Jackpot</div>
+            <div class="g-min">от 10 🎟️ / 1 ⭐</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ПОДАРКИ -->
+      <section id="view-gifts" class="view">
+        <div class="filter-bar">
+          <button class="f-chip active" onclick="filterGifts('all', this)">Все</button>
+          <button class="f-chip" onclick="filterGifts('nft', this)">NFT Маркет</button>
+          <button class="f-chip" onclick="filterGifts('premium', this)">Premium</button>
+        </div>
+        <div id="gifts-grid" class="gifts-grid"></div>
+      </section>
+
+      <!-- 5. ПРОФИЛЬ -->
+      <section id="view-profile" class="view">
+        <div class="prof-tabs">
+          <button class="p-tab active" onclick="switchProfTab('main', this)">Профиль</button>
+          <button class="p-tab" onclick="switchProfTab('history', this)">История</button>
+          <button class="p-tab" onclick="switchProfTab('top', this)">Рейтинг</button>
+        </div>
+
+        <div id="ptab-main" class="ptab active">
+          <div class="prof-hero">
+            <img id="prof-ava" src="" alt="" />
+            <div>
+              <b id="prof-name">Игрок</b>
+              <div class="muted">ID: <span id="prof-id">0</span> • Язык: <span id="prof-lang">RU</span></div>
+            </div>
+            <label class="ava-edit">📷<input type="file" accept="image/*" onchange="changeAvatar(event)" hidden /></label>
+          </div>
+
+          <button id="admin-open-btn" class="admin-btn hidden" onclick="openAdminModal()">⚙️ Админ-панель владельца</button>
+
+          <div class="menu-card">
+            <div class="menu-row" onclick="openInfoModal('fair')"><span>🛡️ Честная игра</span><b>›</b></div>
+            <div class="menu-row" onclick="openInfoModal('rules')"><span>📜 Правила</span><b>›</b></div>
+            <div class="menu-row" onclick="openInfoModal('privacy')"><span>🔒 Конфиденциальность</span><b>›</b></div>
+            <div class="menu-row" onclick="openSupport()"><span>🤝 Сотрудничество и Поддержка</span><b>›</b></div>
+          </div>
+
+          <div class="prof-footer">
+            <span class="logo-mini" onclick="switchTab('home', true)">StarVault</span>
+            <span class="age-badge">18+</span>
+            <span class="muted">© 2026 StarVault</span>
+          </div>
+        </div>
+
+        <div id="ptab-history" class="ptab"><div id="history-list" class="list-stack"></div></div>
+
+        <div id="ptab-top" class="ptab">
+          <div class="filter-bar">
+            <button class="f-chip active" onclick="renderLeaderboard('7d', this)">7 дней</button>
+            <button class="f-chip" onclick="renderLeaderboard('all', this)">Общий</button>
+          </div>
+          <div id="top-list" class="list-stack"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- НИЖНЕЕ МЕНЮ -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span>🏠</span><b>Главная</b></button>
+      <button class="nav-item" data-tab="tasks" onclick="switchTab('tasks')"><span>📋</span><b>Задания</b></button>
+      <button class="nav-item" data-tab="games" onclick="switchTab('games')"><span>🎮</span><b>Игры</b></button>
+      <button class="nav-item" data-tab="gifts" onclick="switchTab('gifts')"><span>🎁</span><b>Подарки</b></button>
+      <button class="nav-item" data-tab="profile" onclick="switchTab('profile')"><span>👤</span><b>Профиль</b></button>
+    </nav>
+
+    <!-- ПОЛНОЭКРАННОЕ ОКНО ИГРЫ -->
+    <div id="game-fullscreen" class="fullscreen hidden">
+      <div class="fs-top">
+        <button class="back-btn" onclick="closeGame()">← Назад</button>
+        <div class="logo-btn" onclick="closeGame();switchTab('home', true)">StarVault</div>
+        <div class="fs-bal" id="game-bal">0 🎟️</div>
+      </div>
+      <div id="game-body" class="fs-body"></div>
+    </div>
+
+    <!-- УНИВЕРСАЛЬНОЕ МОДАЛЬНОЕ ОКНО -->
+    <div id="modal-backdrop" class="backdrop hidden" onclick="closeModal(event)">
+      <div class="sheet" id="modal-content" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+  <script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
